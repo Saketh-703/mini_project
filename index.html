@@ -1,0 +1,3483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LearnPath AI - Your Personalized Learning Journey</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      /* Modern SaaS Color Palette */
+      --color-deep-blue: #1F2937;
+      --color-bright-blue: #3B82F6;
+      --color-purple: #8B5CF6;
+      --color-emerald: #10B981;
+      --color-amber: #F59E0B;
+      --color-light-bg: #F9FAFB;
+      --color-white: #FFFFFF;
+      --color-dark-gray: #374151;
+      --color-medium-gray: #6B7280;
+      --color-light-gray: #E5E7EB;
+      --color-lighter-gray: #F3F4F6;
+      
+      /* Semantic tokens */
+      --color-background: var(--color-light-bg);
+      --color-surface: var(--color-white);
+      --color-text: var(--color-deep-blue);
+      --color-text-secondary: var(--color-medium-gray);
+      --color-primary: var(--color-bright-blue);
+      --color-primary-hover: #2563EB;
+      --color-accent: var(--color-purple);
+      --color-success: var(--color-emerald);
+      --color-warning: var(--color-amber);
+      
+      /* Shadows */
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+      --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+    
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --color-background: #111827;
+        --color-surface: #1F2937;
+        --color-text: #F9FAFB;
+        --color-text-secondary: #9CA3AF;
+        --color-deep-blue: #F9FAFB;
+      }
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background-color: var(--color-background);
+      color: var(--color-text);
+    }
+    
+    .gradient-bg {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .gradient-blue {
+      background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+    }
+    
+    .gradient-blue-purple {
+      background: linear-gradient(135deg, #3B82F6 0%, #8B5CF6 100%);
+    }
+    
+    .gradient-green {
+      background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+    }
+    
+    .gradient-purple {
+      background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
+    }
+    
+    .glass-effect {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .card-hover {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .card-hover:hover {
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+    
+    .module-card {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+    }
+    
+    .module-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+    
+    .module-expanded {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    
+    .resource-card {
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    
+    .resource-card:hover {
+      transform: translateX(4px);
+      box-shadow: var(--shadow-md);
+    }
+    
+    .resource-accessed {
+      background: #F0FDF4;
+      border-color: var(--color-success);
+    }
+    
+    .progress-bar {
+      transition: width 0.5s ease;
+    }
+    
+    .quiz-option {
+      transition: all 0.2s ease;
+    }
+    
+    .quiz-option:hover {
+      transform: scale(1.02);
+    }
+    
+    .badge-icon {
+      font-size: 3rem;
+      filter: grayscale(100%);
+      opacity: 0.3;
+    }
+    
+    .badge-unlocked {
+      filter: grayscale(0%);
+      opacity: 1;
+      animation: bounce 0.5s ease;
+    }
+    
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.3s ease;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    .slide-in {
+      animation: slideIn 0.3s ease;
+    }
+    
+    @keyframes slideIn {
+      from { transform: translateX(-20px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    
+    .slide-down {
+      animation: slideDown 0.3s ease-out;
+    }
+    
+    @keyframes slideDown {
+      from { 
+        opacity: 0;
+        max-height: 0;
+        transform: translateY(-10px);
+      }
+      to { 
+        opacity: 1;
+        max-height: 2000px;
+        transform: translateY(0);
+      }
+    }
+    
+    .toast-notification {
+      animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
+    }
+    
+    @keyframes toastIn {
+      from { transform: translateX(400px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    
+    @keyframes toastOut {
+      from { transform: translateX(0); opacity: 1; }
+      to { transform: translateX(400px); opacity: 0; }
+    }
+    
+    .loading-spinner {
+      border: 3px solid rgba(59, 130, 246, 0.3);
+      border-radius: 50%;
+      border-top-color: var(--color-primary);
+      width: 40px;
+      height: 40px;
+      animation: spin 0.8s linear infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+    
+    // ==================== DATA STRUCTURES ====================
+    
+    // Mock Google accounts for authentication
+    const MOCK_GOOGLE_ACCOUNTS = [
+      {
+        id: 'google_1',
+        email: 'user@gmail.com',
+        name: 'Alex Johnson',
+        picture: '👨‍💼',
+        signUpMethod: 'google'
+      },
+      {
+        id: 'google_2',
+        email: 'student@gmail.com',
+        name: 'Sarah Smith',
+        picture: '👩‍💻',
+        signUpMethod: 'google'
+      },
+      {
+        id: 'google_3',
+        email: 'learner@gmail.com',
+        name: 'Dev Kumar',
+        picture: '👨‍🎓',
+        signUpMethod: 'google'
+      }
+    ];
+    
+    const SAMPLE_PATHS_TEMPLATES = {
+      'machine learning': {
+        id: 'ml_path',
+        title: 'Machine Learning Fundamentals',
+        description: 'Master the core concepts of Machine Learning from basics to advanced algorithms',
+        topic: 'Machine Learning',
+        difficulty: 'intermediate',
+        modules: [
+          {
+            id: 'ml_mod_1',
+            title: 'ML Basics and Concepts',
+            description: 'Introduction to ML types, algorithms, and applications',
+            objectives: [
+              'Understand supervised vs unsupervised learning',
+              'Learn about training, validation, and test sets',
+              'Explore common ML algorithms',
+              'Grasp the concept of overfitting and underfitting'
+            ],
+            estimatedHours: 3,
+            resources: [
+              {
+                type: 'youtube',
+                title: 'Machine Learning Basics - Andrew Ng',
+                description: 'Comprehensive intro to ML concepts and mathematical foundations',
+                duration: '2.5 hours',
+                url: 'https://youtube.com/@andrewng'
+              },
+              {
+                type: 'documentation',
+                title: 'Scikit-learn Documentation',
+                description: 'Official guide to the most popular ML library in Python',
+                duration: 'Reference',
+                url: 'https://scikit-learn.org/stable/'
+              },
+              {
+                type: 'course',
+                title: 'ML Basics - Coursera',
+                description: 'Beginner-friendly ML course with hands-on projects',
+                duration: '4 weeks',
+                url: 'https://coursera.org/specializations/machine-learning'
+              }
+            ]
+          },
+          {
+            id: 'ml_mod_2',
+            title: 'Supervised Learning',
+            description: 'Deep dive into regression and classification techniques',
+            objectives: [
+              'Implement linear and logistic regression',
+              'Understand decision trees and random forests',
+              'Learn evaluation metrics (accuracy, precision, recall)',
+              'Master cross-validation techniques'
+            ],
+            estimatedHours: 4,
+            resources: [
+              {
+                type: 'youtube',
+                title: 'Supervised Learning Complete Guide - StatQuest',
+                description: 'Complete guide to regression and classification with clear explanations',
+                duration: '3 hours',
+                url: 'https://youtube.com/@statquest'
+              },
+              {
+                type: 'documentation',
+                title: 'Regression Models Deep Dive',
+                description: 'In-depth coverage of regression techniques and best practices',
+                duration: 'Reference',
+                url: 'https://scikit-learn.org/stable/supervised_learning.html'
+              },
+              {
+                type: 'course',
+                title: 'Supervised ML - Udemy',
+                description: 'Hands-on supervised learning with Python',
+                duration: '6 hours',
+                url: 'https://udemy.com/course/supervised-machine-learning'
+              }
+            ]
+          },
+          {
+            id: 'ml_mod_3',
+            title: 'Unsupervised Learning',
+            description: 'Clustering and Dimensionality Reduction techniques',
+            objectives: [
+              'Master K-means and hierarchical clustering',
+              'Understand DBSCAN and other clustering algorithms',
+              'Learn PCA for dimensionality reduction',
+              'Explore t-SNE for data visualization'
+            ],
+            estimatedHours: 3,
+            resources: [
+              {
+                type: 'youtube',
+                title: 'Unsupervised Learning Explained - Krish Naik',
+                description: 'Clustering and dimensionality reduction with practical examples',
+                duration: '2.5 hours',
+                url: 'https://youtube.com/@krishnaik06'
+              },
+              {
+                type: 'documentation',
+                title: 'Clustering Algorithms Guide',
+                description: 'Complete reference for clustering techniques',
+                duration: 'Reference',
+                url: 'https://scikit-learn.org/stable/modules/clustering.html'
+              }
+            ]
+          },
+          {
+            id: 'ml_mod_4',
+            title: 'Neural Networks Basics',
+            description: 'Introduction to deep learning and neural networks',
+            objectives: [
+              'Understand perceptrons and activation functions',
+              'Learn backpropagation algorithm',
+              'Build simple neural networks',
+              'Explore different architectures'
+            ],
+            estimatedHours: 5,
+            resources: [
+              {
+                type: 'youtube',
+                title: 'Neural Networks from Scratch - 3Blue1Brown',
+                description: 'Beautiful visual explanation of how neural networks work',
+                duration: '4 hours',
+                url: 'https://youtube.com/@3blue1brown'
+              },
+              {
+                type: 'course',
+                title: 'Deep Learning Specialization - Coursera',
+                description: 'Andrew Ng\'s comprehensive deep learning course',
+                duration: '3 months',
+                url: 'https://coursera.org/specializations/deep-learning'
+              }
+            ]
+          }
+        ]
+      },
+      'web development': {
+        id: 'web_path',
+        title: 'Modern Web Development',
+        description: 'Build production-ready web applications from scratch',
+        topic: 'Web Development',
+        difficulty: 'beginner',
+        modules: [
+          {
+            id: 'web_mod_1',
+            title: 'HTML & CSS Fundamentals',
+            description: 'Master the building blocks of the web',
+            objectives: [
+              'Learn semantic HTML5 elements',
+              'Master CSS selectors and specificity',
+              'Understand flexbox and grid layouts',
+              'Build responsive designs with media queries'
+            ],
+            estimatedHours: 4,
+            resources: [
+              {
+                type: 'documentation',
+                title: 'MDN Web Docs - HTML',
+                description: 'Complete HTML reference and tutorials',
+                duration: 'Reference',
+                url: 'https://developer.mozilla.org/en-US/docs/Web/HTML'
+              },
+              {
+                type: 'youtube',
+                title: 'HTML & CSS Full Course - freeCodeCamp',
+                description: 'Complete beginner-friendly course',
+                duration: '4 hours',
+                url: 'https://youtube.com/@freecodecamp'
+              },
+              {
+                type: 'course',
+                title: 'Responsive Web Design - freeCodeCamp',
+                description: 'Build 5 projects and earn certification',
+                duration: '300 hours',
+                url: 'https://freecodecamp.org/learn/responsive-web-design'
+              }
+            ]
+          },
+          {
+            id: 'web_mod_2',
+            title: 'JavaScript Essentials',
+            description: 'Learn the language of the web',
+            objectives: [
+              'Master variables, data types, and functions',
+              'Understand DOM manipulation',
+              'Learn asynchronous JavaScript (Promises, async/await)',
+              'Explore ES6+ features'
+            ],
+            estimatedHours: 6,
+            resources: [
+              {
+                type: 'youtube',
+                title: 'JavaScript Full Course - Traversy Media',
+                description: 'Complete JavaScript tutorial for beginners',
+                duration: '6 hours',
+                url: 'https://youtube.com/@traversymedia'
+              },
+              {
+                type: 'documentation',
+                title: 'JavaScript.info',
+                description: 'Modern JavaScript tutorial with interactive examples',
+                duration: 'Reference',
+                url: 'https://javascript.info'
+              }
+            ]
+          },
+          {
+            id: 'web_mod_3',
+            title: 'React Fundamentals',
+            description: 'Build interactive UIs with React',
+            objectives: [
+              'Understand React philosophy and component model',
+              'Master JSX syntax and props',
+              'Work with state and lifecycle methods',
+              'Learn React Hooks (useState, useEffect)'
+            ],
+            estimatedHours: 5,
+            resources: [
+              {
+                type: 'documentation',
+                title: 'Official React Documentation',
+                description: 'Complete React guide and API reference',
+                duration: 'Reference',
+                url: 'https://react.dev'
+              },
+              {
+                type: 'youtube',
+                title: 'React Course - Codevolution',
+                description: 'Comprehensive React tutorial series',
+                duration: '5 hours',
+                url: 'https://youtube.com/@codevolution'
+              },
+              {
+                type: 'course',
+                title: 'React - The Complete Guide - Udemy',
+                description: 'Deep dive into React with projects',
+                duration: '48 hours',
+                url: 'https://udemy.com/course/react-the-complete-guide'
+              }
+            ]
+          },
+          {
+            id: 'web_mod_4',
+            title: 'Backend with Node.js',
+            description: 'Build server-side applications',
+            objectives: [
+              'Set up Node.js and Express server',
+              'Create RESTful APIs',
+              'Connect to databases (MongoDB)',
+              'Implement authentication'
+            ],
+            estimatedHours: 5,
+            resources: [
+              {
+                type: 'youtube',
+                title: 'Node.js Full Course - freeCodeCamp',
+                description: 'Complete backend development course',
+                duration: '5 hours',
+                url: 'https://youtube.com/@freecodecamp'
+              },
+              {
+                type: 'documentation',
+                title: 'Express.js Documentation',
+                description: 'Official Express framework guide',
+                duration: 'Reference',
+                url: 'https://expressjs.com'
+              }
+            ]
+          }
+        ]
+      },
+      'python': {
+        id: 'python_path',
+        title: 'Python Programming Mastery',
+        description: 'From basics to advanced Python development',
+        topic: 'Python Programming',
+        difficulty: 'beginner',
+        modules: [
+          {
+            id: 'py_mod_1',
+            title: 'Python Basics',
+            description: 'Start your Python journey',
+            objectives: [
+              'Learn syntax, variables, and data types',
+              'Master control flow (if, loops)',
+              'Understand functions and modules',
+              'Work with strings and basic operations'
+            ],
+            estimatedHours: 3,
+            resources: [
+              {
+                type: 'documentation',
+                title: 'Official Python Tutorial',
+                description: 'Python.org\'s official getting started guide',
+                duration: 'Reference',
+                url: 'https://docs.python.org/3/tutorial/'
+              },
+              {
+                type: 'youtube',
+                title: 'Python for Beginners - Programming with Mosh',
+                description: 'Complete Python course for absolute beginners',
+                duration: '6 hours',
+                url: 'https://youtube.com/@programmingwithmosh'
+              }
+            ]
+          },
+          {
+            id: 'py_mod_2',
+            title: 'Object-Oriented Programming',
+            description: 'Master OOP concepts in Python',
+            objectives: [
+              'Understand classes and objects',
+              'Learn inheritance and polymorphism',
+              'Master encapsulation and abstraction',
+              'Implement design patterns'
+            ],
+            estimatedHours: 4,
+            resources: [
+              {
+                type: 'youtube',
+                title: 'Python OOP Tutorial - Corey Schafer',
+                description: 'Complete OOP series with clear examples',
+                duration: '4 hours',
+                url: 'https://youtube.com/@coreyms'
+              },
+              {
+                type: 'course',
+                title: 'Python OOP - Real Python',
+                description: 'In-depth OOP course with practical projects',
+                duration: '8 hours',
+                url: 'https://realpython.com/python3-object-oriented-programming/'
+              }
+            ]
+          },
+          {
+            id: 'py_mod_3',
+            title: 'Data Structures',
+            description: 'Essential data structures in Python',
+            objectives: [
+              'Master lists, tuples, and dictionaries',
+              'Understand sets and their operations',
+              'Learn about stacks, queues, and trees',
+              'Implement custom data structures'
+            ],
+            estimatedHours: 4,
+            resources: [
+              {
+                type: 'youtube',
+                title: 'Data Structures in Python - NeetCode',
+                description: 'Complete guide to Python data structures',
+                duration: '4 hours',
+                url: 'https://youtube.com/@neetcode'
+              },
+              {
+                type: 'documentation',
+                title: 'Python Data Structures',
+                description: 'Official documentation on built-in structures',
+                duration: 'Reference',
+                url: 'https://docs.python.org/3/tutorial/datastructures.html'
+              }
+            ]
+          },
+          {
+            id: 'py_mod_4',
+            title: 'Popular Python Libraries',
+            description: 'Explore NumPy, Pandas, and more',
+            objectives: [
+              'Learn NumPy for numerical computing',
+              'Master Pandas for data manipulation',
+              'Use Matplotlib for visualization',
+              'Explore requests for HTTP operations'
+            ],
+            estimatedHours: 5,
+            resources: [
+              {
+                type: 'youtube',
+                title: 'NumPy & Pandas Tutorial - Keith Galli',
+                description: 'Complete tutorial on data science libraries',
+                duration: '5 hours',
+                url: 'https://youtube.com/@keithgalli'
+              },
+              {
+                type: 'documentation',
+                title: 'Pandas Documentation',
+                description: 'Official Pandas library guide',
+                duration: 'Reference',
+                url: 'https://pandas.pydata.org/docs/'
+              }
+            ]
+          }
+        ]
+      },
+      'data science': {
+        id: 'ds_path',
+        title: 'Data Science Complete Path',
+        description: 'Become a data scientist from scratch',
+        topic: 'Data Science',
+        difficulty: 'intermediate',
+        modules: [
+          {
+            id: 'ds_mod_1',
+            title: 'Statistics for Data Science',
+            description: 'Master statistical foundations',
+            objectives: [
+              'Understand descriptive statistics',
+              'Learn probability distributions',
+              'Master hypothesis testing',
+              'Explore correlation and regression'
+            ],
+            estimatedHours: 4,
+            resources: [
+              {
+                type: 'youtube',
+                title: 'Statistics Full Course - StatQuest',
+                description: 'Statistics explained with clarity',
+                duration: '4 hours',
+                url: 'https://youtube.com/@statquest'
+              },
+              {
+                type: 'course',
+                title: 'Statistics for Data Science - Coursera',
+                description: 'Complete statistics course',
+                duration: '6 weeks',
+                url: 'https://coursera.org/learn/statistics-data-science'
+              }
+            ]
+          },
+          {
+            id: 'ds_mod_2',
+            title: 'Data Cleaning & Preparation',
+            description: 'Clean and prepare data for analysis',
+            objectives: [
+              'Handle missing data effectively',
+              'Detect and treat outliers',
+              'Normalize and standardize data',
+              'Transform and encode features'
+            ],
+            estimatedHours: 3,
+            resources: [
+              {
+                type: 'youtube',
+                title: 'Data Cleaning with Pandas - Alex The Analyst',
+                description: 'Practical data cleaning techniques',
+                duration: '3 hours',
+                url: 'https://youtube.com/@alextheanalyst'
+              },
+              {
+                type: 'documentation',
+                title: 'Pandas Data Cleaning Guide',
+                description: 'Best practices for data preparation',
+                duration: 'Reference',
+                url: 'https://pandas.pydata.org/docs/user_guide/'
+              }
+            ]
+          },
+          {
+            id: 'ds_mod_3',
+            title: 'Data Visualization',
+            description: 'Tell stories with data',
+            objectives: [
+              'Master Matplotlib and Seaborn',
+              'Create interactive plots with Plotly',
+              'Design effective dashboards',
+              'Follow visualization best practices'
+            ],
+            estimatedHours: 3,
+            resources: [
+              {
+                type: 'youtube',
+                title: 'Data Visualization with Python - Keith Galli',
+                description: 'Complete visualization tutorial',
+                duration: '3 hours',
+                url: 'https://youtube.com/@keithgalli'
+              },
+              {
+                type: 'course',
+                title: 'Data Visualization - DataCamp',
+                description: 'Interactive visualization course',
+                duration: '4 hours',
+                url: 'https://datacamp.com/courses/data-visualization'
+              }
+            ]
+          },
+          {
+            id: 'ds_mod_4',
+            title: 'Machine Learning for Data Science',
+            description: 'Apply ML to data problems',
+            objectives: [
+              'Build predictive models',
+              'Perform feature engineering',
+              'Optimize model hyperparameters',
+              'Evaluate model performance'
+            ],
+            estimatedHours: 6,
+            resources: [
+              {
+                type: 'youtube',
+                title: 'Machine Learning A-Z - SuperDataScience',
+                description: 'Complete ML for data science',
+                duration: '6 hours',
+                url: 'https://youtube.com/@superdatascience'
+              },
+              {
+                type: 'course',
+                title: 'Applied Data Science - Coursera',
+                description: 'Real-world data science projects',
+                duration: '4 months',
+                url: 'https://coursera.org/specializations/data-science'
+              }
+            ]
+          }
+        ]
+      }
+    };
+    
+    const QUIZ_BANK = {
+      'ml_mod_1': [
+        {
+          question: 'What is the main difference between supervised and unsupervised learning?',
+          options: [
+            'Supervised learning uses labeled data, unsupervised doesn\'t',
+            'Unsupervised learning is always more accurate',
+            'Supervised learning doesn\'t require data',
+            'There is no difference between them'
+          ],
+          correctAnswer: 0,
+          explanation: 'Supervised learning uses labeled training data where the correct output is known, while unsupervised learning works with unlabeled data to find patterns.'
+        },
+        {
+          question: 'What is a training set used for in machine learning?',
+          options: [
+            'To train and fit the machine learning model',
+            'To test the final model performance',
+            'To validate model hyperparameters',
+            'Only for linear regression models'
+          ],
+          correctAnswer: 0,
+          explanation: 'The training set is used to teach the model by fitting it to this data, allowing it to learn patterns and relationships.'
+        },
+        {
+          question: 'What is overfitting in machine learning?',
+          options: [
+            'When the model performs poorly on both training and test data',
+            'When the model memorizes training data and performs poorly on new data',
+            'When the model is too simple',
+            'When the training process takes too long'
+          ],
+          correctAnswer: 1,
+          explanation: 'Overfitting occurs when a model learns the training data too well, including noise and outliers, resulting in poor generalization to new, unseen data.'
+        },
+        {
+          question: 'Which of these is an example of a supervised learning task?',
+          options: [
+            'Customer segmentation',
+            'Email spam detection',
+            'Topic modeling',
+            'Anomaly detection without labels'
+          ],
+          correctAnswer: 1,
+          explanation: 'Email spam detection is supervised learning because we train the model with labeled examples of spam and non-spam emails.'
+        },
+        {
+          question: 'What is the validation set used for?',
+          options: [
+            'To train the model',
+            'To tune hyperparameters and prevent overfitting',
+            'To replace the test set',
+            'It\'s not necessary in machine learning'
+          ],
+          correctAnswer: 1,
+          explanation: 'The validation set is used during training to tune hyperparameters and monitor for overfitting without touching the test set.'
+        }
+      ],
+      'ml_mod_2': [
+        {
+          question: 'What type of problem does linear regression solve?',
+          options: [
+            'Classification problems',
+            'Regression problems (predicting continuous values)',
+            'Clustering problems',
+            'Dimensionality reduction'
+          ],
+          correctAnswer: 1,
+          explanation: 'Linear regression is used for regression tasks where we predict continuous numerical values, like house prices or temperatures.'
+        },
+        {
+          question: 'What is the purpose of logistic regression?',
+          options: [
+            'To predict continuous values',
+            'To perform clustering',
+            'To classify data into categories',
+            'To reduce dimensionality'
+          ],
+          correctAnswer: 2,
+          explanation: 'Despite its name, logistic regression is a classification algorithm used to predict categorical outcomes (like yes/no, spam/not spam).'
+        },
+        {
+          question: 'What does accuracy measure in classification?',
+          options: [
+            'The percentage of correct predictions',
+            'Only the true positive rate',
+            'The average error',
+            'The model complexity'
+          ],
+          correctAnswer: 0,
+          explanation: 'Accuracy is the ratio of correct predictions (both true positives and true negatives) to the total number of predictions.'
+        },
+        {
+          question: 'What is the advantage of Random Forests over single Decision Trees?',
+          options: [
+            'Faster training time',
+            'Simpler to interpret',
+            'Better generalization and less overfitting',
+            'Uses less memory'
+          ],
+          correctAnswer: 2,
+          explanation: 'Random Forests combine multiple decision trees, which reduces overfitting and typically provides better generalization to new data.'
+        },
+        {
+          question: 'What is cross-validation used for?',
+          options: [
+            'To train the model faster',
+            'To better estimate model performance and reduce variance',
+            'To clean the data',
+            'To increase model complexity'
+          ],
+          correctAnswer: 1,
+          explanation: 'Cross-validation splits data into multiple folds, training and testing on different splits to get a more reliable estimate of model performance.'
+        }
+      ],
+      'default': [
+        {
+          question: 'What is the main concept covered in this module?',
+          options: [
+            'Understanding the fundamental principles and key concepts',
+            'Only memorizing facts',
+            'Skipping to advanced topics',
+            'None of the above'
+          ],
+          correctAnswer: 0,
+          explanation: 'This module focuses on building a strong foundation by understanding core principles and concepts that will be used throughout your learning journey.'
+        },
+        {
+          question: 'What is the best approach to learning this topic?',
+          options: [
+            'Passive reading only',
+            'Active practice with hands-on projects and exercises',
+            'Watching videos without taking notes',
+            'Rushing through without understanding'
+          ],
+          correctAnswer: 1,
+          explanation: 'Active learning through hands-on practice, building projects, and solving exercises is proven to be the most effective learning method.'
+        },
+        {
+          question: 'How important are the prerequisites for this module?',
+          options: [
+            'Not important at all',
+            'Very important - they provide necessary foundation',
+            'Can be learned later',
+            'Only needed for advanced learners'
+          ],
+          correctAnswer: 1,
+          explanation: 'Prerequisites are crucial as they provide the foundational knowledge needed to understand more advanced concepts in this module.'
+        },
+        {
+          question: 'What should you do if you don\'t understand a concept?',
+          options: [
+            'Skip it and move on',
+            'Review the material, try different resources, and practice more',
+            'Give up on the topic',
+            'Memorize without understanding'
+          ],
+          correctAnswer: 1,
+          explanation: 'When struggling with a concept, it\'s important to review, seek alternative explanations, and practice until you gain understanding.'
+        },
+        {
+          question: 'How can you verify your understanding of this module?',
+          options: [
+            'Just reading through once is enough',
+            'Building projects, solving problems, and teaching others',
+            'Watching more videos',
+            'Waiting for the test'
+          ],
+          correctAnswer: 1,
+          explanation: 'The best way to verify understanding is through practical application: building projects, solving real problems, and explaining concepts to others.'
+        }
+      ]
+    };
+    
+    const BADGES = [
+      {
+        id: 'first_steps',
+        name: 'First Steps',
+        icon: '🚀',
+        description: 'Complete your first module',
+        condition: (userData) => userData.modulesCompleted >= 1
+      },
+      {
+        id: 'quiz_master',
+        name: 'Quiz Master',
+        icon: '🧠',
+        description: 'Pass 5 quizzes with 80%+ score',
+        condition: (userData) => userData.quizzesPassed >= 5
+      },
+      {
+        id: 'speed_learner',
+        name: 'Speed Learner',
+        icon: '⚡',
+        description: 'Complete a learning path in under 10 hours',
+        condition: (userData) => userData.pathsUnder10Hours >= 1
+      },
+      {
+        id: 'consistent',
+        name: 'Consistent',
+        icon: '🔥',
+        description: 'Maintain a 7-day learning streak',
+        condition: (userData) => userData.currentStreak >= 7
+      },
+      {
+        id: 'expert',
+        name: 'Expert',
+        icon: '👑',
+        description: 'Complete 3 full learning paths',
+        condition: (userData) => userData.pathsCompleted >= 3
+      }
+    ];
+    
+    // ==================== APP STATE ====================
+    
+    let appState = {
+      users: [],
+      currentUser: null,
+      userPaths: {},
+      nextUserId: 1,
+      nextPathId: 1
+    };
+    
+    // ==================== MAIN APP COMPONENT ====================
+    
+    function LearnPathAI() {
+      const [currentUser, setCurrentUser] = useState(null);
+      const [view, setView] = useState('landing'); // landing, auth, dashboard, profile, path, quiz
+      const [selectedPath, setSelectedPath] = useState(null);
+      const [quizData, setQuizData] = useState(null);
+      const [notification, setNotification] = useState(null);
+      const [pendingTopic, setPendingTopic] = useState(null); // For storing topic before login
+      
+      useEffect(() => {
+        // Check daily streak
+        if (currentUser) {
+          const user = appState.users.find(u => u.id === currentUser.id);
+          const today = new Date().toDateString();
+          
+          if (user.lastActiveDate !== today) {
+            const yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+            
+            if (user.lastActiveDate === yesterday.toDateString()) {
+              // Streak continues
+              user.currentStreak += 1;
+              if (user.currentStreak > user.longestStreak) {
+                user.longestStreak = user.currentStreak;
+              }
+            } else if (user.lastActiveDate) {
+              // Streak broken
+              user.currentStreak = 1;
+            }
+            
+            user.lastActiveDate = today;
+            setCurrentUser({...user});
+          }
+        }
+      }, [currentUser]);
+      
+      const showNotification = (message, type = 'success') => {
+        setNotification({ message, type });
+        setTimeout(() => setNotification(null), 3000);
+      };
+      
+      const handleLogin = (email, password) => {
+        const user = appState.users.find(u => u.email === email && u.password === password);
+        if (user) {
+          setCurrentUser(user);
+          
+          // Check if there's a pending topic to redirect to
+          if (pendingTopic) {
+            showNotification(`Welcome back, ${user.name}! Starting ${pendingTopic}...`);
+            setTimeout(() => {
+              generateLearningPath(pendingTopic, true);
+              setPendingTopic(null);
+            }, 500);
+          } else {
+            setView('dashboard');
+            showNotification(`Welcome back, ${user.name}!`);
+          }
+          return true;
+        }
+        return false;
+      };
+      
+      const handleGoogleSignIn = (googleAccount) => {
+        // Check if user already exists
+        const existingUser = appState.users.find(u => u.email === googleAccount.email);
+        if (existingUser) {
+          setCurrentUser(existingUser);
+          
+          if (pendingTopic) {
+            showNotification(`Welcome back, ${existingUser.name}! Starting ${pendingTopic}...`);
+            setTimeout(() => {
+              generateLearningPath(pendingTopic, true);
+              setPendingTopic(null);
+            }, 500);
+          } else {
+            setView('dashboard');
+            showNotification(`Welcome back, ${existingUser.name}!`);
+          }
+          return true;
+        } else {
+          // Create new user with Google account
+          return handleSignup(googleAccount.email, null, googleAccount.name, 'google');
+        }
+      };
+      
+      const handlePopularTopicClick = (topicName) => {
+        if (currentUser) {
+          // User is logged in - generate path immediately
+          showNotification(`Starting ${topicName}!`);
+          generateLearningPath(topicName, true);
+        } else {
+          // User not logged in - redirect to auth with pending topic
+          setPendingTopic(topicName);
+          setView('auth');
+          showNotification(`Sign up to start learning ${topicName}`, 'info');
+        }
+      };
+      
+      const handleSignup = (email, password, name, signUpMethod = 'email') => {
+        const existingUser = appState.users.find(u => u.email === email);
+        if (existingUser) {
+          return false;
+        }
+        
+        const newUser = {
+          id: appState.nextUserId++,
+          email,
+          password: signUpMethod === 'google' ? null : password,
+          name,
+          signUpMethod,
+          xp: 0,
+          currentStreak: 1,
+          longestStreak: 1,
+          joinedDate: new Date().toISOString(),
+          lastActiveDate: new Date().toDateString(),
+          modulesCompleted: 0,
+          quizzesPassed: 0,
+          pathsCompleted: 0,
+          pathsUnder10Hours: 0,
+          badges: [],
+          xpHistory: [{ date: new Date().toISOString(), xp: 0 }]
+        };
+        
+        appState.users.push(newUser);
+        appState.userPaths[newUser.id] = [];
+        setCurrentUser(newUser);
+        
+        // Check if there's a pending topic to redirect to
+        if (pendingTopic) {
+          showNotification(`Welcome to LearnPath AI, ${name}! Starting ${pendingTopic}... 🎉`);
+          setTimeout(() => {
+            generateLearningPath(pendingTopic, true);
+            setPendingTopic(null);
+          }, 500);
+        } else {
+          setView('dashboard');
+          showNotification(`Welcome to LearnPath AI, ${name}! 🎉`);
+        }
+        return true;
+      };
+      
+      const handleLogout = () => {
+        setCurrentUser(null);
+        setView('auth');
+        setSelectedPath(null);
+        showNotification('Logged out successfully');
+      };
+      
+      const generateLearningPath = (topic, autoNavigate = true) => {
+        const topicLower = topic.toLowerCase();
+        let template = null;
+        
+        // Find matching template
+        for (const key in SAMPLE_PATHS_TEMPLATES) {
+          if (topicLower.includes(key) || key.includes(topicLower)) {
+            template = SAMPLE_PATHS_TEMPLATES[key];
+            break;
+          }
+        }
+        
+        // If no match, create a generic path
+        if (!template) {
+          template = {
+            id: 'generic_path',
+            title: `${topic} Learning Path`,
+            description: `Comprehensive guide to mastering ${topic}`,
+            topic: topic,
+            difficulty: 'intermediate',
+            modules: [
+              {
+                id: 'gen_mod_1',
+                title: `${topic} Fundamentals`,
+                description: `Learn the core concepts and basics of ${topic}`,
+                objectives: [
+                  `Understand what ${topic} is and why it matters`,
+                  'Learn the fundamental concepts and terminology',
+                  'Explore basic techniques and tools',
+                  'Practice with simple examples'
+                ],
+                estimatedHours: 3,
+                resources: [
+                  {
+                    type: 'youtube',
+                    title: `${topic} Complete Tutorial`,
+                    description: 'Comprehensive video tutorial covering basics',
+                    duration: '3 hours',
+                    url: 'https://youtube.com'
+                  },
+                  {
+                    type: 'documentation',
+                    title: `${topic} Official Documentation`,
+                    description: 'Official reference and guide',
+                    duration: 'Reference',
+                    url: 'https://docs.example.com'
+                  },
+                  {
+                    type: 'course',
+                    title: `${topic} for Beginners`,
+                    description: 'Structured online course',
+                    duration: '4 weeks',
+                    url: 'https://coursera.org'
+                  }
+                ]
+              },
+              {
+                id: 'gen_mod_2',
+                title: `Intermediate ${topic}`,
+                description: `Deep dive into ${topic} techniques and patterns`,
+                objectives: [
+                  'Master intermediate concepts and techniques',
+                  'Learn best practices and common patterns',
+                  'Build real-world projects',
+                  'Understand advanced use cases'
+                ],
+                estimatedHours: 4,
+                resources: [
+                  {
+                    type: 'youtube',
+                    title: `Advanced ${topic} Techniques`,
+                    description: 'Learn intermediate to advanced concepts',
+                    duration: '4 hours',
+                    url: 'https://youtube.com'
+                  },
+                  {
+                    type: 'course',
+                    title: `${topic} Deep Dive`,
+                    description: 'Comprehensive intermediate course',
+                    duration: '6 weeks',
+                    url: 'https://udemy.com'
+                  }
+                ]
+              },
+              {
+                id: 'gen_mod_3',
+                title: `Advanced ${topic}`,
+                description: `Master advanced ${topic} concepts`,
+                objectives: [
+                  'Explore advanced patterns and architectures',
+                  'Optimize for performance and scale',
+                  'Learn industry best practices',
+                  'Build complex projects'
+                ],
+                estimatedHours: 5,
+                resources: [
+                  {
+                    type: 'youtube',
+                    title: `${topic} Advanced Masterclass`,
+                    description: 'Expert-level techniques and patterns',
+                    duration: '5 hours',
+                    url: 'https://youtube.com'
+                  },
+                  {
+                    type: 'documentation',
+                    title: `${topic} Advanced Guide`,
+                    description: 'In-depth advanced reference',
+                    duration: 'Reference',
+                    url: 'https://docs.example.com'
+                  }
+                ]
+              },
+              {
+                id: 'gen_mod_4',
+                title: `${topic} Projects & Practice`,
+                description: `Apply your ${topic} knowledge`,
+                objectives: [
+                  'Build real-world projects',
+                  'Practice problem-solving',
+                  'Create a portfolio',
+                  'Learn debugging and optimization'
+                ],
+                estimatedHours: 6,
+                resources: [
+                  {
+                    type: 'course',
+                    title: `${topic} Project-Based Learning`,
+                    description: 'Build 10+ projects from scratch',
+                    duration: '8 weeks',
+                    url: 'https://udemy.com'
+                  },
+                  {
+                    type: 'youtube',
+                    title: `${topic} Project Tutorials`,
+                    description: 'Step-by-step project building',
+                    duration: '6 hours',
+                    url: 'https://youtube.com'
+                  }
+                ]
+              }
+            ]
+          };
+        }
+        
+        const newPath = {
+          id: appState.nextPathId++,
+          userId: currentUser.id,
+          ...JSON.parse(JSON.stringify(template)),
+          createdDate: new Date().toISOString(),
+          lastUpdated: new Date().toISOString(),
+          overallProgress: 0,
+          totalTimeSpent: 0,
+          status: 'active',
+          moduleProgress: template.modules.map(m => ({
+            moduleId: m.id,
+            completed: false,
+            progress: 0,
+            objectivesCompleted: [],
+            timeSpent: 0,
+            quizScore: null,
+            quizDate: null
+          }))
+        };
+        
+        appState.userPaths[currentUser.id].push(newPath);
+        showNotification(`Learning path "${newPath.title}" created! 🎓`);
+        
+        // Auto-navigate to the new path
+        if (autoNavigate) {
+          setSelectedPath(newPath);
+          setView('path');
+        }
+        
+        return newPath;
+      };
+      
+      const markResourceAccessed = (pathId, moduleId, resourceId) => {
+        const path = appState.userPaths[currentUser.id].find(p => p.id === pathId);
+        if (!path) return;
+        
+        const moduleProgress = path.moduleProgress.find(m => m.moduleId === moduleId);
+        if (!moduleProgress) return;
+        
+        if (!moduleProgress.accessedResources) {
+          moduleProgress.accessedResources = [];
+        }
+        
+        if (!moduleProgress.accessedResources.includes(resourceId)) {
+          moduleProgress.accessedResources.push(resourceId);
+          
+          // Mark module as "In Progress" if not completed
+          if (!moduleProgress.completed && moduleProgress.progress === 0) {
+            moduleProgress.progress = 10;
+            showNotification('Module marked as In Progress! 📖', 'info');
+          }
+          
+          path.lastUpdated = new Date().toISOString();
+          setSelectedPath({...path});
+        }
+      };
+      
+      const updateModuleProgress = (pathId, moduleId, completed) => {
+        const path = appState.userPaths[currentUser.id].find(p => p.id === pathId);
+        if (!path) return;
+        
+        const moduleProgress = path.moduleProgress.find(m => m.moduleId === moduleId);
+        if (!moduleProgress) return;
+        
+        const wasCompleted = moduleProgress.completed;
+        moduleProgress.completed = completed;
+        moduleProgress.progress = completed ? 100 : moduleProgress.progress;
+        
+        if (completed && !wasCompleted) {
+          // Award XP
+          addXP(50, 'Module completed');
+          currentUser.modulesCompleted += 1;
+          
+          // Check for badges
+          checkAndAwardBadges();
+          
+          showNotification(`Module completed! +50 XP 🎉`, 'success');
+        }
+        
+        // Update overall progress
+        const totalModules = path.modules.length;
+        const completedModules = path.moduleProgress.filter(m => m.completed).length;
+        path.overallProgress = Math.round((completedModules / totalModules) * 100);
+        
+        // Check if entire path is completed
+        if (path.overallProgress === 100 && path.status === 'active') {
+          path.status = 'completed';
+          path.completedDate = new Date().toISOString();
+          addXP(100, 'Learning path completed');
+          currentUser.pathsCompleted += 1;
+          
+          // Check if completed in under 10 hours
+          if (path.totalTimeSpent < 10) {
+            currentUser.pathsUnder10Hours += 1;
+          }
+          
+          checkAndAwardBadges();
+          showNotification(`🎊 Congratulations! Path completed! +100 XP`, 'success');
+        }
+        
+        path.lastUpdated = new Date().toISOString();
+        setSelectedPath({...path});
+      };
+      
+      const addXP = (amount, reason) => {
+        currentUser.xp += amount;
+        currentUser.xpHistory.push({
+          date: new Date().toISOString(),
+          xp: currentUser.xp,
+          amount: amount,
+          reason: reason
+        });
+        setCurrentUser({...currentUser});
+      };
+      
+      const checkAndAwardBadges = () => {
+        const newBadges = [];
+        
+        BADGES.forEach(badge => {
+          if (!currentUser.badges.find(b => b.id === badge.id)) {
+            if (badge.condition(currentUser)) {
+              currentUser.badges.push({
+                ...badge,
+                unlockedDate: new Date().toISOString()
+              });
+              newBadges.push(badge);
+            }
+          }
+        });
+        
+        if (newBadges.length > 0) {
+          newBadges.forEach(badge => {
+            showNotification(`🏆 Badge Unlocked: ${badge.name}!`, 'success');
+          });
+        }
+      };
+      
+      const startQuiz = (pathId, moduleId) => {
+        const path = appState.userPaths[currentUser.id].find(p => p.id === pathId);
+        if (!path) return;
+        
+        const module = path.modules.find(m => m.id === moduleId);
+        if (!module) return;
+        
+        // Get quiz questions
+        const questions = QUIZ_BANK[moduleId] || QUIZ_BANK['default'];
+        
+        setQuizData({
+          pathId,
+          moduleId,
+          moduleName: module.title,
+          questions: questions,
+          currentQuestion: 0,
+          answers: [],
+          score: null
+        });
+        
+        setView('quiz');
+      };
+      
+      const submitQuizAnswer = (answer) => {
+        const newAnswers = [...quizData.answers, answer];
+        const nextQuestion = quizData.currentQuestion + 1;
+        
+        if (nextQuestion < quizData.questions.length) {
+          setQuizData({
+            ...quizData,
+            currentQuestion: nextQuestion,
+            answers: newAnswers
+          });
+        } else {
+          // Calculate score
+          const correctAnswers = newAnswers.filter((ans, idx) => 
+            ans === quizData.questions[idx].correctAnswer
+          ).length;
+          const scorePercent = Math.round((correctAnswers / quizData.questions.length) * 100);
+          
+          setQuizData({
+            ...quizData,
+            answers: newAnswers,
+            score: scorePercent,
+            correctCount: correctAnswers
+          });
+          
+          // Update progress
+          const path = appState.userPaths[currentUser.id].find(p => p.id === quizData.pathId);
+          const moduleProgress = path.moduleProgress.find(m => m.moduleId === quizData.moduleId);
+          moduleProgress.quizScore = scorePercent;
+          moduleProgress.quizDate = new Date().toISOString();
+          
+          // Award XP if passed
+          if (scorePercent >= 80) {
+            addXP(25, 'Quiz passed');
+            currentUser.quizzesPassed += 1;
+            checkAndAwardBadges();
+            showNotification(`Quiz passed with ${scorePercent}%! +25 XP 🎓`, 'success');
+          } else {
+            showNotification(`Quiz completed with ${scorePercent}%. Keep learning!`, 'info');
+          }
+        }
+      };
+      
+      const deletePath = (pathId) => {
+        const index = appState.userPaths[currentUser.id].findIndex(p => p.id === pathId);
+        if (index !== -1) {
+          appState.userPaths[currentUser.id].splice(index, 1);
+          showNotification('Learning path deleted', 'info');
+          if (selectedPath && selectedPath.id === pathId) {
+            setSelectedPath(null);
+            setView('dashboard');
+          }
+        }
+      };
+      
+      return (
+        <div className="min-h-screen" style={{ backgroundColor: 'var(--color-background)' }}>
+          {notification && (
+            <Notification message={notification.message} type={notification.type} />
+          )}
+          
+          {view === 'landing' && !currentUser && (
+            <LandingPage onNavigate={setView} onTopicClick={handlePopularTopicClick} />
+          )}
+          
+          {view === 'auth' && !currentUser && (
+            <AuthScreen 
+              onLogin={handleLogin} 
+              onSignup={handleSignup} 
+              onGoogleSignIn={handleGoogleSignIn}
+              onNavigate={setView}
+              pendingTopic={pendingTopic}
+            />
+          )}
+          
+          {currentUser && (
+            <>
+              <Navbar 
+                user={currentUser} 
+                onLogout={handleLogout}
+                onNavigate={setView}
+                currentView={view}
+              />
+              
+              {view === 'dashboard' && (
+                <Dashboard 
+                  user={currentUser}
+                  paths={appState.userPaths[currentUser.id] || []}
+                  onGeneratePath={generateLearningPath}
+                  onSelectPath={(path) => {
+                    setSelectedPath(path);
+                    setView('path');
+                  }}
+                  onDeletePath={deletePath}
+                />
+              )}
+              
+              {view === 'profile' && (
+                <ProfilePage user={currentUser} />
+              )}
+              
+              {view === 'path' && selectedPath && (
+                <PathView 
+                  path={selectedPath}
+                  onBack={() => setView('dashboard')}
+                  onUpdateProgress={updateModuleProgress}
+                  onStartQuiz={startQuiz}
+                  onResourceAccessed={markResourceAccessed}
+                />
+              )}
+              
+              {view === 'quiz' && quizData && (
+                <QuizView 
+                  quizData={quizData}
+                  onSubmitAnswer={submitQuizAnswer}
+                  onClose={() => {
+                    setView('path');
+                    setQuizData(null);
+                  }}
+                />
+              )}
+            </>
+          )}
+        </div>
+      );
+    }
+    
+    // ==================== NOTIFICATION COMPONENT ====================
+    
+    function Notification({ message, type }) {
+      const bgColor = type === 'success' ? 'bg-green-500' : type === 'error' ? 'bg-red-500' : 'bg-blue-500';
+      const icon = type === 'success' ? '✓' : type === 'error' ? '✗' : 'ℹ';
+      
+      return (
+        <div className={`fixed top-6 right-6 ${bgColor} text-white px-6 py-4 rounded-xl shadow-2xl z-50 toast-notification flex items-center space-x-3`}>
+          <div className="text-2xl font-bold">{icon}</div>
+          <div className="font-semibold">{message}</div>
+        </div>
+      );
+    }
+    
+    // ==================== AUTH SCREEN ====================
+    
+    function AuthScreen({ onLogin, onSignup, onGoogleSignIn, onNavigate, pendingTopic }) {
+      const [isLogin, setIsLogin] = useState(true);
+      const [email, setEmail] = useState('');
+      const [password, setPassword] = useState('');
+      const [name, setName] = useState('');
+      const [error, setError] = useState('');
+      const [showGoogleModal, setShowGoogleModal] = useState(false);
+      const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+      
+      const validateEmail = (email) => {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      };
+      
+      const getPasswordStrength = (password) => {
+        if (password.length < 6) return { text: 'Weak', color: 'bg-red-500', width: '33%' };
+        if (password.length < 10) return { text: 'Medium', color: 'bg-yellow-500', width: '66%' };
+        return { text: 'Strong', color: 'bg-green-500', width: '100%' };
+      };
+      
+      const handleGoogleClick = () => {
+        setShowGoogleModal(true);
+        setError('');
+      };
+      
+      const handleGoogleAccountSelect = (account) => {
+        setIsGoogleLoading(true);
+        setShowGoogleModal(false);
+        
+        // Simulate Google OAuth flow
+        setTimeout(() => {
+          onGoogleSignIn(account);
+          setIsGoogleLoading(false);
+        }, 1000);
+      };
+      
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        setError('');
+        
+        if (!validateEmail(email)) {
+          setError('Please enter a valid email address');
+          return;
+        }
+        
+        if (password.length < 6) {
+          setError('Password must be at least 6 characters');
+          return;
+        }
+        
+        if (isLogin) {
+          const success = onLogin(email, password);
+          if (!success) {
+            setError('Invalid email or password');
+          }
+        } else {
+          if (!name.trim()) {
+            setError('Please enter your name');
+            return;
+          }
+          const success = onSignup(email, password, name);
+          if (!success) {
+            setError('Email already exists');
+          }
+        }
+      };
+      
+      const passwordStrength = !isLogin && password ? getPasswordStrength(password) : null;
+      
+      return (
+        <div className="min-h-screen flex items-center justify-center p-4 gradient-bg">
+          <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
+            <div className="text-center mb-8">
+              <h1 className="text-4xl font-bold mb-2 gradient-blue bg-clip-text text-transparent" style={{ backgroundClip: 'text', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+                LearnPath AI
+              </h1>
+              <p className="text-gray-600">
+                {pendingTopic 
+                  ? `Sign ${isLogin ? 'in' : 'up'} to start learning ${pendingTopic}`
+                  : 'Your personalized learning journey starts here'}
+              </p>
+            </div>
+            
+            <div className="flex mb-6 bg-gray-100 rounded-lg p-1">
+              <button
+                className={`flex-1 py-2 rounded-md transition-all ${isLogin ? 'bg-white shadow-md' : 'text-gray-600'}`}
+                onClick={() => {
+                  setIsLogin(true);
+                  setError('');
+                }}
+              >
+                Login
+              </button>
+              <button
+                className={`flex-1 py-2 rounded-md transition-all ${!isLogin ? 'bg-white shadow-md' : 'text-gray-600'}`}
+                onClick={() => {
+                  setIsLogin(false);
+                  setError('');
+                }}
+              >
+                Sign Up
+              </button>
+            </div>
+            
+            <form onSubmit={handleSubmit} className="space-y-4">
+              {!isLogin && (
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
+                  <input
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="John Doe"
+                  />
+                </div>
+              )}
+              
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  placeholder="you@example.com"
+                />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  placeholder="••••••••"
+                />
+                
+                {passwordStrength && (
+                  <div className="mt-2">
+                    <div className="flex justify-between text-xs text-gray-600 mb-1">
+                      <span>Password strength:</span>
+                      <span>{passwordStrength.text}</span>
+                    </div>
+                    <div className="w-full bg-gray-200 rounded-full h-1">
+                      <div className={`h-1 rounded-full ${passwordStrength.color} transition-all`} style={{ width: passwordStrength.width }}></div>
+                    </div>
+                  </div>
+                )}
+              </div>
+              
+              {error && (
+                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded-lg text-sm">
+                  {error}
+                </div>
+              )}
+              
+              <button
+                type="submit"
+                className="w-full gradient-blue text-white py-3 rounded-lg font-semibold hover:opacity-90 transition-all"
+              >
+                {isLogin ? 'Login' : 'Create Account'}
+              </button>
+            </form>
+            
+            {/* Divider */}
+            <div className="my-6 flex items-center">
+              <div className="flex-1 border-t border-gray-300"></div>
+              <span className="px-4 text-sm text-gray-500 font-semibold">OR</span>
+              <div className="flex-1 border-t border-gray-300"></div>
+            </div>
+            
+            {/* Google Sign-In Button */}
+            <button
+              onClick={handleGoogleClick}
+              disabled={isGoogleLoading}
+              className="w-full bg-white border-2 border-gray-300 text-gray-700 py-3 rounded-lg font-semibold hover:bg-gray-50 hover:shadow-md transition-all flex items-center justify-center space-x-3 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isGoogleLoading ? (
+                <>
+                  <div className="loading-spinner" style={{ width: '20px', height: '20px', borderWidth: '2px' }}></div>
+                  <span>Connecting to Google...</span>
+                </>
+              ) : (
+                <>
+                  <svg className="w-5 h-5" viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                  </svg>
+                  <span>{isLogin ? 'Sign in with Google' : 'Sign up with Google'}</span>
+                </>
+              )}
+            </button>
+            
+            <div className="mt-6 text-center text-sm text-gray-600">
+              {isLogin ? "Don't have an account? " : "Already have an account? "}
+              <button
+                onClick={() => {
+                  setIsLogin(!isLogin);
+                  setError('');
+                }}
+                className="text-blue-500 font-semibold hover:underline"
+              >
+                {isLogin ? 'Sign up' : 'Login'}
+              </button>
+            </div>
+            
+            <div className="mt-4 text-center">
+              <button
+                onClick={() => onNavigate('landing')}
+                className="text-gray-600 hover:text-blue-500 text-sm"
+              >
+                ← Back to Home
+              </button>
+            </div>
+          </div>
+          
+          {/* Google Account Selection Modal */}
+          {showGoogleModal && (
+            <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 fade-in backdrop-blur-sm" onClick={() => setShowGoogleModal(false)}>
+              <div className="bg-white rounded-2xl p-8 max-w-md w-full shadow-2xl border-2 border-gray-200" onClick={(e) => e.stopPropagation()}>
+                <div className="text-center mb-6">
+                  <div className="text-5xl mb-4">🔐</div>
+                  <h3 className="text-2xl font-bold mb-2">Connect with Google Account</h3>
+                  <p className="text-gray-600">Choose an account to continue</p>
+                </div>
+                
+                <div className="space-y-3 mb-6">
+                  {MOCK_GOOGLE_ACCOUNTS.map((account) => (
+                    <button
+                      key={account.id}
+                      onClick={() => handleGoogleAccountSelect(account)}
+                      className="w-full flex items-center space-x-4 p-4 border-2 border-gray-200 rounded-xl hover:border-blue-500 hover:bg-blue-50 transition-all"
+                    >
+                      <div className="text-4xl">{account.picture}</div>
+                      <div className="flex-1 text-left">
+                        <div className="font-bold text-gray-800">{account.name}</div>
+                        <div className="text-sm text-gray-600">{account.email}</div>
+                      </div>
+                      <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                      </svg>
+                    </button>
+                  ))}
+                </div>
+                
+                <button
+                  onClick={() => setShowGoogleModal(false)}
+                  className="w-full px-6 py-3 border-2 border-gray-300 rounded-xl hover:bg-gray-50 transition-all font-semibold text-gray-700"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+    
+    // ==================== LANDING PAGE ====================
+    
+    function LandingPage({ onNavigate, onTopicClick }) {
+      const [email, setEmail] = useState('');
+      
+      const scrollToSection = (sectionId) => {
+        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+      };
+      
+      return (
+        <div className="min-h-screen" style={{ backgroundColor: 'var(--color-background)' }}>
+          {/* Navigation */}
+          <nav className="bg-white shadow-md sticky top-0 z-50">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="flex justify-between items-center h-16">
+                <div className="flex items-center space-x-2">
+                  <div className="w-10 h-10 rounded-lg gradient-blue-purple flex items-center justify-center text-white font-bold text-xl">
+                    🚀
+                  </div>
+                  <span className="text-2xl font-bold gradient-blue-purple bg-clip-text" style={{ backgroundClip: 'text', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+                    LearnPath AI
+                  </span>
+                </div>
+                <div className="hidden md:flex items-center space-x-8">
+                  <button onClick={() => scrollToSection('features')} className="text-gray-600 hover:text-blue-600 font-medium">Features</button>
+                  <button onClick={() => scrollToSection('how-it-works')} className="text-gray-600 hover:text-blue-600 font-medium">How it Works</button>
+                  <button onClick={() => scrollToSection('topics')} className="text-gray-600 hover:text-blue-600 font-medium">Topics</button>
+                  <button onClick={() => onNavigate('auth')} className="text-gray-600 hover:text-blue-600 font-medium">Sign In</button>
+                  <button onClick={() => onNavigate('auth')} className="gradient-blue text-white px-6 py-2 rounded-lg font-semibold hover:opacity-90">
+                    Sign Up Free
+                  </button>
+                </div>
+              </div>
+            </div>
+          </nav>
+          
+          {/* Hero Section */}
+          <section className="gradient-blue-purple py-20 px-4">
+            <div className="max-w-7xl mx-auto">
+              <div className="grid md:grid-cols-2 gap-12 items-center">
+                <div className="text-white">
+                  <h1 className="text-6xl font-bold mb-6 leading-tight">Your AI-Powered Learning Path Awaits</h1>
+                  <p className="text-2xl mb-8 text-blue-100">Master any topic with personalized learning paths, real-time progress tracking, and gamified learning</p>
+                  <button onClick={() => onNavigate('auth')} className="bg-white text-blue-600 px-8 py-4 rounded-xl font-bold text-lg hover:shadow-2xl transition-all">
+                    Start Learning Now →
+                  </button>
+                  <div className="flex items-center space-x-8 mt-12">
+                    <div>
+                      <div className="text-4xl font-bold">10,000+</div>
+                      <div className="text-blue-200">Active Learners</div>
+                    </div>
+                    <div>
+                      <div className="text-4xl font-bold">500+</div>
+                      <div className="text-blue-200">Topics Available</div>
+                    </div>
+                    <div>
+                      <div className="text-4xl font-bold">100K+</div>
+                      <div className="text-blue-200">Hours Completed</div>
+                    </div>
+                  </div>
+                </div>
+                <div className="hidden md:block">
+                  <div className="bg-white bg-opacity-20 backdrop-blur-lg rounded-3xl p-8 border border-white border-opacity-30">
+                    <div className="text-8xl text-center mb-4">📚</div>
+                    <div className="text-white text-center text-xl font-semibold">AI-Generated Learning Paths</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+          
+          {/* Features Section */}
+          <section id="features" className="py-20 px-4 bg-white">
+            <div className="max-w-7xl mx-auto">
+              <div className="text-center mb-16">
+                <h2 className="text-5xl font-bold mb-4" style={{ color: 'var(--color-text)' }}>Powerful Features</h2>
+                <p className="text-xl" style={{ color: 'var(--color-text-secondary)' }}>Everything you need to accelerate your learning journey</p>
+              </div>
+              <div className="grid md:grid-cols-3 gap-8">
+                <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-8 card-hover border-2 border-blue-200">
+                  <div className="text-5xl mb-4">🤖</div>
+                  <h3 className="text-2xl font-bold mb-3" style={{ color: 'var(--color-text)' }}>AI-Powered Learning Paths</h3>
+                  <p style={{ color: 'var(--color-text-secondary)' }}>Generate personalized learning curricula for any topic with structured modules and learning objectives</p>
+                </div>
+                <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-2xl p-8 card-hover border-2 border-purple-200">
+                  <div className="text-5xl mb-4">📊</div>
+                  <h3 className="text-2xl font-bold mb-3" style={{ color: 'var(--color-text)' }}>Track Your Progress</h3>
+                  <p style={{ color: 'var(--color-text-secondary)' }}>Visual completion bars, 30-day XP charts, and detailed analytics for all your learning activities</p>
+                </div>
+                <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-2xl p-8 card-hover border-2 border-green-200">
+                  <div className="text-5xl mb-4">🏆</div>
+                  <h3 className="text-2xl font-bold mb-3" style={{ color: 'var(--color-text)' }}>Earn &amp; Celebrate</h3>
+                  <p style={{ color: 'var(--color-text-secondary)' }}>Gamification with XP points, daily streaks, and achievement badges to keep you motivated</p>
+                </div>
+                <div className="bg-gradient-to-br from-amber-50 to-amber-100 rounded-2xl p-8 card-hover border-2 border-amber-200">
+                  <div className="text-5xl mb-4">📚</div>
+                  <h3 className="text-2xl font-bold mb-3" style={{ color: 'var(--color-text)' }}>Curated Resources</h3>
+                  <p style={{ color: 'var(--color-text-secondary)' }}>Access handpicked YouTube tutorials, official documentation, and online courses for each topic</p>
+                </div>
+                <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-2xl p-8 card-hover border-2 border-red-200">
+                  <div className="text-5xl mb-4">🧠</div>
+                  <h3 className="text-2xl font-bold mb-3" style={{ color: 'var(--color-text)' }}>AI Quiz Generator</h3>
+                  <p style={{ color: 'var(--color-text-secondary)' }}>Intelligent quiz generation at the end of each module to reinforce learning and track mastery</p>
+                </div>
+                <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-2xl p-8 card-hover border-2 border-indigo-200">
+                  <div className="text-5xl mb-4">📱</div>
+                  <h3 className="text-2xl font-bold mb-3" style={{ color: 'var(--color-text)' }}>Learn Anywhere</h3>
+                  <p style={{ color: 'var(--color-text-secondary)' }}>Fully responsive design - learn on desktop, tablet, or mobile with seamless synchronization</p>
+                </div>
+              </div>
+            </div>
+          </section>
+          
+          {/* How It Works Section */}
+          <section id="how-it-works" className="py-20 px-4" style={{ backgroundColor: 'var(--color-background)' }}>
+            <div className="max-w-7xl mx-auto">
+              <div className="text-center mb-16">
+                <h2 className="text-5xl font-bold mb-4" style={{ color: 'var(--color-text)' }}>How It Works</h2>
+                <p className="text-xl" style={{ color: 'var(--color-text-secondary)' }}>Get started in 4 simple steps</p>
+              </div>
+              <div className="grid md:grid-cols-4 gap-8">
+                <div className="text-center">
+                  <div className="w-20 h-20 bg-blue-500 text-white rounded-full flex items-center justify-center text-3xl font-bold mx-auto mb-6">1</div>
+                  <div className="text-4xl mb-4">✍️</div>
+                  <h3 className="text-xl font-bold mb-3" style={{ color: 'var(--color-text)' }}>Enter Any Topic</h3>
+                  <p style={{ color: 'var(--color-text-secondary)' }}>Simply type any topic you want to learn - from Machine Learning to Web Development</p>
+                </div>
+                <div className="text-center">
+                  <div className="w-20 h-20 bg-purple-500 text-white rounded-full flex items-center justify-center text-3xl font-bold mx-auto mb-6">2</div>
+                  <div className="text-4xl mb-4">🤖</div>
+                  <h3 className="text-xl font-bold mb-3" style={{ color: 'var(--color-text)' }}>AI Generates Path</h3>
+                  <p style={{ color: 'var(--color-text-secondary)' }}>Our AI instantly creates a structured learning path with modules and clear learning objectives</p>
+                </div>
+                <div className="text-center">
+                  <div className="w-20 h-20 bg-green-500 text-white rounded-full flex items-center justify-center text-3xl font-bold mx-auto mb-6">3</div>
+                  <div className="text-4xl mb-4">🎓</div>
+                  <h3 className="text-xl font-bold mb-3" style={{ color: 'var(--color-text)' }}>Learn with Resources</h3>
+                  <p style={{ color: 'var(--color-text-secondary)' }}>Access curated YouTube videos, documentation, and courses tailored to each module</p>
+                </div>
+                <div className="text-center">
+                  <div className="w-20 h-20 bg-orange-500 text-white rounded-full flex items-center justify-center text-3xl font-bold mx-auto mb-6">4</div>
+                  <div className="text-4xl mb-4">🎉</div>
+                  <h3 className="text-xl font-bold mb-3" style={{ color: 'var(--color-text)' }}>Track &amp; Celebrate</h3>
+                  <p style={{ color: 'var(--color-text-secondary)' }}>Earn XP, maintain streaks, collect badges, and watch your progress on detailed analytics</p>
+                </div>
+              </div>
+            </div>
+          </section>
+          
+          {/* Popular Topics Section */}
+          <section id="topics" className="py-20 px-4 bg-white">
+            <div className="max-w-7xl mx-auto">
+              <div className="text-center mb-16">
+                <h2 className="text-5xl font-bold mb-4" style={{ color: 'var(--color-text)' }}>Popular Learning Paths</h2>
+                <p className="text-xl" style={{ color: 'var(--color-text-secondary)' }}>Explore trending topics and start learning today</p>
+              </div>
+              <div className="grid md:grid-cols-4 gap-6">
+                <button
+                  onClick={() => onTopicClick('Machine Learning')}
+                  className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-6 card-hover border-2 border-blue-200 text-left cursor-pointer transition-all hover:scale-105"
+                >
+                  <div className="text-4xl mb-3">🤖</div>
+                  <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>Machine Learning</h3>
+                  <div className="text-sm text-red-600 font-semibold mb-2">Advanced</div>
+                  <p className="text-sm mb-3" style={{ color: 'var(--color-text-secondary)' }}>Master AI and ML algorithms, neural networks, and implementations</p>
+                  <div className="text-xs mb-3" style={{ color: 'var(--color-text-secondary)' }}>👥 2,341 learners</div>
+                  <div className="text-sm font-bold text-blue-600">→ Start Learning</div>
+                </button>
+                <button
+                  onClick={() => onTopicClick('Web Development with React')}
+                  className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-6 card-hover border-2 border-purple-200 text-left cursor-pointer transition-all hover:scale-105"
+                >
+                  <div className="text-4xl mb-3">⚛️</div>
+                  <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>Web Development with React</h3>
+                  <div className="text-sm text-amber-600 font-semibold mb-2">Intermediate</div>
+                  <p className="text-sm mb-3" style={{ color: 'var(--color-text-secondary)' }}>Build modern web apps with React and JavaScript</p>
+                  <div className="text-xs mb-3" style={{ color: 'var(--color-text-secondary)' }}>👥 3,125 learners</div>
+                  <div className="text-sm font-bold text-purple-600">→ Start Learning</div>
+                </button>
+                <button
+                  onClick={() => onTopicClick('Python Programming')}
+                  className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-6 card-hover border-2 border-green-200 text-left cursor-pointer transition-all hover:scale-105"
+                >
+                  <div className="text-4xl mb-3">🐍</div>
+                  <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>Python Programming</h3>
+                  <div className="text-sm text-green-600 font-semibold mb-2">Beginner</div>
+                  <p className="text-sm mb-3" style={{ color: 'var(--color-text-secondary)' }}>Learn Python from basics to advanced OOP</p>
+                  <div className="text-xs mb-3" style={{ color: 'var(--color-text-secondary)' }}>👥 4,567 learners</div>
+                  <div className="text-sm font-bold text-green-600">→ Start Learning</div>
+                </button>
+                <button
+                  onClick={() => onTopicClick('Data Science')}
+                  className="bg-gradient-to-br from-amber-50 to-amber-100 rounded-xl p-6 card-hover border-2 border-amber-200 text-left cursor-pointer transition-all hover:scale-105"
+                >
+                  <div className="text-4xl mb-3">📊</div>
+                  <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>Data Science</h3>
+                  <div className="text-sm text-amber-600 font-semibold mb-2">Intermediate</div>
+                  <p className="text-sm mb-3" style={{ color: 'var(--color-text-secondary)' }}>Statistics, visualization, and data-driven decisions</p>
+                  <div className="text-xs mb-3" style={{ color: 'var(--color-text-secondary)' }}>👥 1,893 learners</div>
+                  <div className="text-sm font-bold text-amber-600">→ Start Learning</div>
+                </button>
+                <button
+                  onClick={() => onTopicClick('Cloud Computing (AWS)')}
+                  className="bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-xl p-6 card-hover border-2 border-indigo-200 text-left cursor-pointer transition-all hover:scale-105"
+                >
+                  <div className="text-4xl mb-3">☁️</div>
+                  <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>Cloud Computing (AWS)</h3>
+                  <div className="text-sm text-amber-600 font-semibold mb-2">Intermediate</div>
+                  <p className="text-sm mb-3" style={{ color: 'var(--color-text-secondary)' }}>Deploy and scale applications on AWS</p>
+                  <div className="text-xs mb-3" style={{ color: 'var(--color-text-secondary)' }}>👥 1,654 learners</div>
+                  <div className="text-sm font-bold text-indigo-600">→ Start Learning</div>
+                </button>
+                <button
+                  onClick={() => onTopicClick('UI/UX Design')}
+                  className="bg-gradient-to-br from-pink-50 to-pink-100 rounded-xl p-6 card-hover border-2 border-pink-200 text-left cursor-pointer transition-all hover:scale-105"
+                >
+                  <div className="text-4xl mb-3">🎨</div>
+                  <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>UI/UX Design</h3>
+                  <div className="text-sm text-green-600 font-semibold mb-2">Beginner</div>
+                  <p className="text-sm mb-3" style={{ color: 'var(--color-text-secondary)' }}>Design principles and user experience</p>
+                  <div className="text-xs mb-3" style={{ color: 'var(--color-text-secondary)' }}>👥 982 learners</div>
+                  <div className="text-sm font-bold text-pink-600">→ Start Learning</div>
+                </button>
+                <button
+                  onClick={() => onTopicClick('Cybersecurity')}
+                  className="bg-gradient-to-br from-red-50 to-red-100 rounded-xl p-6 card-hover border-2 border-red-200 text-left cursor-pointer transition-all hover:scale-105"
+                >
+                  <div className="text-4xl mb-3">🔐</div>
+                  <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>Cybersecurity</h3>
+                  <div className="text-sm text-red-600 font-semibold mb-2">Advanced</div>
+                  <p className="text-sm mb-3" style={{ color: 'var(--color-text-secondary)' }}>Security fundamentals and best practices</p>
+                  <div className="text-xs mb-3" style={{ color: 'var(--color-text-secondary)' }}>👥 743 learners</div>
+                  <div className="text-sm font-bold text-red-600">→ Start Learning</div>
+                </button>
+                <button
+                  onClick={() => onTopicClick('Game Development')}
+                  className="bg-gradient-to-br from-teal-50 to-teal-100 rounded-xl p-6 card-hover border-2 border-teal-200 text-left cursor-pointer transition-all hover:scale-105"
+                >
+                  <div className="text-4xl mb-3">🎮</div>
+                  <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>Game Development</h3>
+                  <div className="text-sm text-amber-600 font-semibold mb-2">Intermediate</div>
+                  <p className="text-sm mb-3" style={{ color: 'var(--color-text-secondary)' }}>Create engaging games from scratch</p>
+                  <div className="text-xs mb-3" style={{ color: 'var(--color-text-secondary)' }}>👥 654 learners</div>
+                  <div className="text-sm font-bold text-teal-600">→ Start Learning</div>
+                </button>
+              </div>
+            </div>
+          </section>
+          
+          {/* Testimonials Section */}
+          <section className="py-20 px-4" style={{ backgroundColor: 'var(--color-background)' }}>
+            <div className="max-w-7xl mx-auto">
+              <div className="text-center mb-16">
+                <h2 className="text-5xl font-bold mb-4" style={{ color: 'var(--color-text)' }}>What Learners Say</h2>
+                <p className="text-xl" style={{ color: 'var(--color-text-secondary)' }}>Join thousands of successful learners</p>
+              </div>
+              <div className="grid md:grid-cols-3 gap-8">
+                <div className="bg-white rounded-2xl p-8 shadow-lg">
+                  <div className="text-4xl mb-4">👩‍💼</div>
+                  <div className="text-yellow-500 text-2xl mb-4">★★★★★</div>
+                  <p className="mb-4" style={{ color: 'var(--color-text-secondary)' }}>"LearnPath AI helped me structure my learning journey. I completed ML in 3 weeks with real confidence!"</p>
+                  <div className="font-bold" style={{ color: 'var(--color-text)' }}>Priya Sharma</div>
+                  <div className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>Machine Learning</div>
+                </div>
+                <div className="bg-white rounded-2xl p-8 shadow-lg">
+                  <div className="text-4xl mb-4">👨‍💻</div>
+                  <div className="text-yellow-500 text-2xl mb-4">★★★★★</div>
+                  <p className="mb-4" style={{ color: 'var(--color-text-secondary)' }}>"The AI-generated paths are incredibly well-structured. Loved the gamification system - it kept me motivated!"</p>
+                  <div className="font-bold" style={{ color: 'var(--color-text)' }}>Rajesh Kumar</div>
+                  <div className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>Web Development</div>
+                </div>
+                <div className="bg-white rounded-2xl p-8 shadow-lg">
+                  <div className="text-4xl mb-4">👩‍🔬</div>
+                  <div className="text-yellow-500 text-2xl mb-4">★★★★★</div>
+                  <p className="mb-4" style={{ color: 'var(--color-text-secondary)' }}>"Finally found a learning app that feels personalized. The 30-day progress charts are so motivating!"</p>
+                  <div className="font-bold" style={{ color: 'var(--color-text)' }}>Anjali Patel</div>
+                  <div className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>Data Science</div>
+                </div>
+              </div>
+            </div>
+          </section>
+          
+          {/* Final CTA Section */}
+          <section className="gradient-blue-purple py-20 px-4">
+            <div className="max-w-4xl mx-auto text-center text-white">
+              <h2 className="text-5xl font-bold mb-6">Ready to Start Your Learning Journey?</h2>
+              <p className="text-2xl mb-10 text-blue-100">Join thousands of learners mastering new skills every day</p>
+              <div className="flex justify-center gap-4">
+                <button onClick={() => onNavigate('auth')} className="bg-white text-blue-600 px-10 py-4 rounded-xl font-bold text-lg hover:shadow-2xl transition-all">
+                  Sign Up Free →
+                </button>
+                <button onClick={() => onNavigate('auth')} className="bg-transparent border-2 border-white text-white px-10 py-4 rounded-xl font-bold text-lg hover:bg-white hover:text-blue-600 transition-all">
+                  Sign In
+                </button>
+              </div>
+            </div>
+          </section>
+          
+          {/* Footer */}
+          <footer className="bg-gray-900 text-gray-300 py-12 px-4">
+            <div className="max-w-7xl mx-auto">
+              <div className="grid md:grid-cols-4 gap-8 mb-8">
+                <div>
+                  <div className="text-white font-bold text-xl mb-4">LearnPath AI</div>
+                  <p className="text-sm">Your personalized AI-powered learning companion</p>
+                </div>
+                <div>
+                  <h4 className="text-white font-bold mb-4">Product</h4>
+                  <div className="space-y-2 text-sm">
+                    <div>Features</div>
+                    <div>Pricing</div>
+                    <div>Blog</div>
+                  </div>
+                </div>
+                <div>
+                  <h4 className="text-white font-bold mb-4">Company</h4>
+                  <div className="space-y-2 text-sm">
+                    <div>About</div>
+                    <div>Contact</div>
+                    <div>Careers</div>
+                  </div>
+                </div>
+                <div>
+                  <h4 className="text-white font-bold mb-4">Legal</h4>
+                  <div className="space-y-2 text-sm">
+                    <div>Privacy Policy</div>
+                    <div>Terms of Service</div>
+                  </div>
+                </div>
+              </div>
+              <div className="border-t border-gray-800 pt-8 text-center text-sm">
+                <p>&copy; 2025 LearnPath AI. All rights reserved.</p>
+              </div>
+            </div>
+          </footer>
+        </div>
+      );
+    }
+    
+    // ==================== NAVBAR ====================
+    
+    function Navbar({ user, onLogout, onNavigate, currentView }) {
+      const [showDropdown, setShowDropdown] = useState(false);
+      const level = Math.floor(user.xp / 1000) + 1;
+      
+      return (
+        <nav className="bg-white shadow-lg sticky top-0 z-40 border-b-2 border-gray-100">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex justify-between items-center h-20">
+              <div className="flex items-center space-x-4">
+                <button
+                  onClick={() => onNavigate('dashboard')}
+                  className="flex items-center space-x-2 group"
+                >
+                  <div className="w-10 h-10 rounded-lg gradient-blue-purple flex items-center justify-center text-white font-bold text-xl group-hover:scale-110 transition-transform">
+                    🚀
+                  </div>
+                  <span className="text-2xl font-bold gradient-blue-purple bg-clip-text text-transparent"
+                    style={{ backgroundClip: 'text', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}
+                  >
+                    LearnPath AI
+                  </span>
+                </button>
+              </div>
+              
+              <div className="flex items-center space-x-4">
+                <div className="flex items-center space-x-2 bg-gradient-to-r from-orange-50 to-orange-100 px-4 py-2 rounded-full shadow-sm border border-orange-200">
+                  <span className="text-xl">🔥</span>
+                  <span className="font-bold text-orange-600">{user.currentStreak}</span>
+                  <span className="text-xs text-orange-500">streak</span>
+                </div>
+                
+                <div className="flex items-center space-x-2 bg-gradient-to-r from-purple-50 to-purple-100 px-4 py-2 rounded-full shadow-sm border border-purple-200">
+                  <span className="text-xl">⭐</span>
+                  <span className="font-bold text-purple-600">{user.xp}</span>
+                  <span className="text-xs text-purple-500">XP</span>
+                </div>
+                
+                <div className="flex items-center space-x-2 bg-gradient-to-r from-blue-50 to-blue-100 px-4 py-2 rounded-full shadow-sm border border-blue-200">
+                  <span className="text-xl">🎯</span>
+                  <span className="font-bold text-blue-600">Lvl {level}</span>
+                </div>
+                
+                <div className="relative">
+                  <button
+                    onClick={() => setShowDropdown(!showDropdown)}
+                    className="flex items-center space-x-3 hover:bg-gray-50 px-4 py-2 rounded-xl transition-all border-2 border-transparent hover:border-gray-200"
+                  >
+                    <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-md">
+                      {user.name.charAt(0).toUpperCase()}
+                    </div>
+                    <div className="text-left hidden md:block">
+                      <div className="font-bold text-sm" style={{ color: 'var(--color-text)' }}>{user.name}</div>
+                      <div className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>Level {level}</div>
+                    </div>
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
+                  
+                  {showDropdown && (
+                    <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-1 fade-in">
+                      <button
+                        onClick={() => {
+                          onNavigate('dashboard');
+                          setShowDropdown(false);
+                        }}
+                        className="block w-full text-left px-4 py-2 hover:bg-gray-100"
+                      >
+                        📊 Dashboard
+                      </button>
+                      <button
+                        onClick={() => {
+                          onNavigate('profile');
+                          setShowDropdown(false);
+                        }}
+                        className="block w-full text-left px-4 py-2 hover:bg-gray-100"
+                      >
+                        👤 Profile
+                      </button>
+                      <hr className="my-1" />
+                      <button
+                        onClick={() => {
+                          onLogout();
+                          setShowDropdown(false);
+                        }}
+                        className="block w-full text-left px-4 py-2 hover:bg-gray-100 text-red-600"
+                      >
+                        🚪 Logout
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      );
+    }
+    
+    // ==================== DASHBOARD ====================
+    
+    function Dashboard({ user, paths, onGeneratePath, onSelectPath, onDeletePath }) {
+      const [topic, setTopic] = useState('');
+      const [activeTab, setActiveTab] = useState('active');
+      const [showDeleteConfirm, setShowDeleteConfirm] = useState(null);
+      const [isGenerating, setIsGenerating] = useState(false);
+      const [showSuggestions, setShowSuggestions] = useState(false);
+      const [filteredSuggestions, setFilteredSuggestions] = useState([]);
+      
+      const TOPIC_SUGGESTIONS = [
+        { name: 'Machine Learning', icon: '🤖', difficulty: 'Advanced', category: 'AI & Data' },
+        { name: 'Web Development with React', icon: '⚛️', difficulty: 'Intermediate', category: 'Programming' },
+        { name: 'Python Programming', icon: '🐍', difficulty: 'Beginner', category: 'Programming' },
+        { name: 'Data Science', icon: '📊', difficulty: 'Intermediate', category: 'Data & Analytics' },
+        { name: 'Mobile App Development', icon: '📱', difficulty: 'Intermediate', category: 'Programming' },
+        { name: 'Cloud Computing (AWS)', icon: '☁️', difficulty: 'Intermediate', category: 'DevOps' },
+        { name: 'DevOps & CI/CD', icon: '🔄', difficulty: 'Advanced', category: 'DevOps' },
+        { name: 'Artificial Intelligence', icon: '🧠', difficulty: 'Advanced', category: 'AI & Data' },
+        { name: 'Blockchain Development', icon: '⛓️', difficulty: 'Advanced', category: 'Programming' },
+        { name: 'UI/UX Design', icon: '🎨', difficulty: 'Beginner', category: 'Design' },
+        { name: 'JavaScript Mastery', icon: '📝', difficulty: 'Intermediate', category: 'Programming' },
+        { name: 'Database Design', icon: '🗄️', difficulty: 'Intermediate', category: 'Programming' },
+        { name: 'System Design', icon: '🏗️', difficulty: 'Advanced', category: 'Programming' },
+        { name: 'Cybersecurity', icon: '🔐', difficulty: 'Advanced', category: 'Security' },
+        { name: 'Game Development', icon: '🎮', difficulty: 'Intermediate', category: 'Programming' }
+      ];
+      
+      const handleTopicChange = (value) => {
+        setTopic(value);
+        if (value.trim().length > 0) {
+          const filtered = TOPIC_SUGGESTIONS.filter(s => 
+            s.name.toLowerCase().includes(value.toLowerCase())
+          );
+          setFilteredSuggestions(filtered);
+          setShowSuggestions(true);
+        } else {
+          setShowSuggestions(false);
+        }
+      };
+      
+      const selectSuggestion = (suggestion) => {
+        setTopic(suggestion.name);
+        setShowSuggestions(false);
+      };
+      
+      const activePaths = paths.filter(p => p.status === 'active');
+      const completedPaths = paths.filter(p => p.status === 'completed');
+      const level = Math.floor(user.xp / 1000) + 1;
+      
+      const handleGenerate = (e) => {
+        e.preventDefault();
+        if (topic.trim() && !isGenerating) {
+          setIsGenerating(true);
+          // Simulate loading for better UX
+          setTimeout(() => {
+            onGeneratePath(topic);
+            setTopic('');
+            setIsGenerating(false);
+          }, 800);
+        }
+      };
+      
+      const displayPaths = activeTab === 'active' ? activePaths : completedPaths;
+      
+      return (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          {/* Hero Section */}
+          <div className="mb-10 text-center">
+            <h1 className="text-5xl font-bold mb-3 gradient-blue-purple bg-clip-text" style={{ backgroundClip: 'text', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+              Welcome back, {user.name}! 👋
+            </h1>
+            <p className="text-xl" style={{ color: 'var(--color-text-secondary)' }}>
+              Continue your learning journey or start a new path
+            </p>
+          </div>
+          
+          {/* Stats Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
+            <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl p-8 text-white card-hover shadow-xl">
+              <div className="text-4xl mb-3">⭐</div>
+              <div className="text-4xl font-bold mb-2">{user.xp}</div>
+              <div className="text-blue-100 font-semibold">Total XP</div>
+            </div>
+            
+            <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-2xl p-8 text-white card-hover shadow-xl">
+              <div className="text-4xl mb-3">🔥</div>
+              <div className="text-4xl font-bold mb-2">{user.currentStreak}</div>
+              <div className="text-orange-100 font-semibold">Current Streak</div>
+            </div>
+            
+            <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-2xl p-8 text-white card-hover shadow-xl">
+              <div className="text-4xl mb-3">🏆</div>
+              <div className="text-4xl font-bold mb-2">{user.longestStreak}</div>
+              <div className="text-purple-100 font-semibold">Longest Streak</div>
+            </div>
+            
+            <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-2xl p-8 text-white card-hover shadow-xl">
+              <div className="text-4xl mb-3">✅</div>
+              <div className="text-4xl font-bold mb-2">{user.pathsCompleted}</div>
+              <div className="text-green-100 font-semibold">Paths Completed</div>
+            </div>
+          </div>
+          
+          {/* Topic Input - Hero Style */}
+          <div className="bg-white rounded-2xl shadow-xl p-10 mb-10 border-2 border-gray-100">
+            <div className="text-center mb-6">
+              <h2 className="text-3xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>
+                🚀 Start Your Learning Journey
+              </h2>
+              <p className="text-base" style={{ color: 'var(--color-text-secondary)' }}>Tell us what you want to learn, and we'll create a personalized path for you</p>
+            </div>
+            <form onSubmit={handleGenerate}>
+              <div className="relative">
+                <div className="flex gap-4 mb-4">
+                  <div className="flex-1 relative">
+                    <input
+                      type="text"
+                      value={topic}
+                      onChange={(e) => handleTopicChange(e.target.value)}
+                      onFocus={() => topic.trim() && setShowSuggestions(true)}
+                      placeholder="Enter a topic (e.g., Machine Learning, Web Development, Python...)"
+                      disabled={isGenerating}
+                      className="w-full px-6 py-4 border-2 border-gray-300 rounded-xl focus:ring-4 focus:ring-blue-200 focus:border-blue-500 text-lg transition-all shadow-sm"
+                      style={{ fontSize: '18px' }}
+                    />
+                    {showSuggestions && filteredSuggestions.length > 0 && (
+                      <div className="absolute top-full left-0 right-0 mt-2 bg-white border-2 border-blue-300 rounded-xl shadow-2xl max-h-96 overflow-y-auto z-50 fade-in">
+                        <div className="p-3 bg-blue-50 border-b border-blue-200">
+                          <span className="text-sm font-semibold text-blue-700">💡 Suggested Topics ({filteredSuggestions.length})</span>
+                        </div>
+                        {filteredSuggestions.map((suggestion, idx) => (
+                          <button
+                            key={idx}
+                            onClick={() => selectSuggestion(suggestion)}
+                            className="w-full text-left px-4 py-3 hover:bg-blue-50 transition-colors border-b border-gray-100 last:border-0"
+                          >
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center space-x-3">
+                                <span className="text-2xl">{suggestion.icon}</span>
+                                <div>
+                                  <div className="font-semibold" style={{ color: 'var(--color-text)' }}>{suggestion.name}</div>
+                                  <div className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>{suggestion.category}</div>
+                                </div>
+                              </div>
+                              <span className={`text-xs px-2 py-1 rounded-full font-semibold ${
+                                suggestion.difficulty === 'Beginner' ? 'bg-green-100 text-green-700' :
+                                suggestion.difficulty === 'Intermediate' ? 'bg-amber-100 text-amber-700' :
+                                'bg-red-100 text-red-700'
+                              }`}>
+                                {suggestion.difficulty}
+                              </span>
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={isGenerating || !topic.trim()}
+                    className="gradient-blue text-white px-10 py-4 rounded-xl font-bold text-lg hover:opacity-90 transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2"
+                  >
+                    {isGenerating ? (
+                      <>
+                        <div className="loading-spinner" style={{ width: '24px', height: '24px', borderWidth: '3px' }}></div>
+                        <span>Generating...</span>
+                      </>
+                    ) : (
+                      <span>Generate Path</span>
+                    )}
+                  </button>
+                </div>
+              </div>
+            </form>
+            
+            <div className="flex flex-wrap gap-2 items-center justify-center">
+              <span className="text-sm font-semibold" style={{ color: 'var(--color-text-secondary)' }}>Popular topics:</span>
+              {['Machine Learning', 'Web Development', 'Python', 'Data Science', 'React', 'Data Structures'].map(t => (
+                <button
+                  key={t}
+                  onClick={() => setTopic(t)}
+                  disabled={isGenerating}
+                  className="px-4 py-2 bg-gradient-to-r from-blue-50 to-purple-50 hover:from-blue-100 hover:to-purple-100 rounded-full text-sm font-semibold transition-all border border-gray-200 disabled:opacity-50"
+                  style={{ color: 'var(--color-text)' }}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+          </div>
+          
+          {/* Learning Paths */}
+          <div className="bg-white rounded-2xl shadow-xl p-10 border-2 border-gray-100">
+            <div className="flex items-center justify-between mb-8">
+              <h2 className="text-3xl font-bold" style={{ color: 'var(--color-text)' }}>
+                📚 Your Learning Paths
+              </h2>
+              <div className="flex bg-gray-100 rounded-xl p-1.5">
+                <button
+                  onClick={() => setActiveTab('active')}
+                  className={`px-6 py-3 rounded-lg transition-all font-semibold ${activeTab === 'active' ? 'bg-white shadow-lg text-blue-600' : 'text-gray-600 hover:text-gray-800'}`}
+                >
+                  Active ({activePaths.length})
+                </button>
+                <button
+                  onClick={() => setActiveTab('completed')}
+                  className={`px-6 py-3 rounded-lg transition-all font-semibold ${activeTab === 'completed' ? 'bg-white shadow-lg text-green-600' : 'text-gray-600 hover:text-gray-800'}`}
+                >
+                  Completed ({completedPaths.length})
+                </button>
+              </div>
+            </div>
+            
+            {displayPaths.length === 0 ? (
+              <div className="text-center py-16">
+                <div className="text-8xl mb-6">📖</div>
+                <h3 className="text-2xl font-bold mb-3" style={{ color: 'var(--color-text)' }}>
+                  {activeTab === 'active' ? 'No Active Paths' : 'No Completed Paths'}
+                </h3>
+                <p className="text-lg" style={{ color: 'var(--color-text-secondary)' }}>
+                  {activeTab === 'active' 
+                    ? 'Start your first learning path using the form above!' 
+                    : 'Complete your learning paths to see them here!'}
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                {displayPaths.map(path => (
+                  <div key={path.id} className="border-2 border-gray-200 rounded-2xl p-8 card-hover bg-white shadow-md">
+                    <div className="flex justify-between items-start mb-5">
+                      <div className="flex-1">
+                        <h3 className="text-2xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>
+                          {path.title}
+                        </h3>
+                        <p className="text-base mb-3" style={{ color: 'var(--color-text-secondary)' }}>
+                          {path.description}
+                        </p>
+                        <div className="flex items-center space-x-2">
+                          <span className={`inline-block px-4 py-1.5 rounded-full text-sm font-bold ${
+                            path.difficulty === 'beginner' ? 'bg-green-100 text-green-700' :
+                            path.difficulty === 'intermediate' ? 'bg-amber-100 text-amber-700' :
+                            'bg-red-100 text-red-700'
+                          }`}>
+                            {path.difficulty.charAt(0).toUpperCase() + path.difficulty.slice(1)}
+                          </span>
+                          {path.status === 'completed' && (
+                            <span className="inline-block px-4 py-1.5 rounded-full text-sm font-bold bg-green-500 text-white">
+                              ✓ Completed
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => setShowDeleteConfirm(path.id)}
+                        className="text-gray-400 hover:text-red-600 ml-3 transition-colors"
+                        title="Delete path"
+                      >
+                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                      </button>
+                    </div>
+                    
+                    <div className="mb-5">
+                      <div className="flex justify-between text-sm mb-2">
+                        <span className="font-semibold" style={{ color: 'var(--color-text-secondary)' }}>Overall Progress</span>
+                        <span className="font-bold text-lg" style={{ color: 'var(--color-text)' }}>
+                          {path.overallProgress}%
+                        </span>
+                      </div>
+                      <div className="w-full bg-gray-200 rounded-full h-3 shadow-inner">
+                        <div 
+                          className="h-3 rounded-full gradient-blue progress-bar shadow-sm" 
+                          style={{ width: `${path.overallProgress}%` }}
+                        ></div>
+                      </div>
+                    </div>
+                    
+                    <div className="flex justify-between items-center text-sm mb-5" style={{ color: 'var(--color-text-secondary)' }}>
+                      <div className="flex items-center space-x-4">
+                        <span className="flex items-center">
+                          <svg className="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z" />
+                          </svg>
+                          {path.modules.length} modules
+                        </span>
+                        <span className="flex items-center">
+                          <svg className="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
+                          </svg>
+                          {path.modules.reduce((acc, m) => acc + m.estimatedHours, 0)}h total
+                        </span>
+                      </div>
+                      <span className="text-xs">Updated {new Date(path.lastUpdated).toLocaleDateString()}</span>
+                    </div>
+                    
+                    <button
+                      onClick={() => onSelectPath(path)}
+                      className="w-full gradient-blue text-white py-3.5 rounded-xl font-bold text-base hover:opacity-90 transition-all shadow-lg hover:shadow-xl"
+                    >
+                      {path.status === 'completed' ? '🔍 Review Path' : '🚀 Continue Learning'}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          
+          {/* Delete Confirmation Modal - Modern */}
+          {showDeleteConfirm && (
+            <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 fade-in backdrop-blur-sm">
+              <div className="bg-white rounded-2xl p-10 max-w-md shadow-2xl border-2 border-gray-200">
+                <div className="text-center mb-6">
+                  <div className="text-6xl mb-4">🗑️</div>
+                  <h3 className="text-2xl font-bold mb-3" style={{ color: 'var(--color-text)' }}>Delete Learning Path?</h3>
+                  <p className="text-base" style={{ color: 'var(--color-text-secondary)' }}>
+                    Are you sure you want to delete this learning path? This action cannot be undone and all your progress will be lost.
+                  </p>
+                </div>
+                <div className="flex gap-4">
+                  <button
+                    onClick={() => setShowDeleteConfirm(null)}
+                    className="flex-1 px-6 py-3 border-2 border-gray-300 rounded-xl hover:bg-gray-50 transition-all font-bold"
+                    style={{ color: 'var(--color-text)' }}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={() => {
+                      onDeletePath(showDeleteConfirm);
+                      setShowDeleteConfirm(null);
+                    }}
+                    className="flex-1 px-6 py-3 bg-red-500 text-white rounded-xl hover:bg-red-600 transition-all font-bold shadow-lg"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+    
+    // ==================== PATH VIEW ====================
+    
+    function PathView({ path, onBack, onUpdateProgress, onStartQuiz, onResourceAccessed }) {
+      const [expandedModule, setExpandedModule] = useState(path.modules[0]?.id || null);
+      
+      const handleModuleClick = (moduleId) => {
+        setExpandedModule(expandedModule === moduleId ? null : moduleId);
+      };
+      
+      const handleResourceClick = (moduleId, resourceId, url) => {
+        onResourceAccessed(path.id, moduleId, resourceId);
+        window.open(url, '_blank');
+      };
+      
+      return (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          {/* Breadcrumb */}
+          <div className="flex items-center space-x-2 mb-6 text-sm" style={{ color: 'var(--color-text-secondary)' }}>
+            <button onClick={onBack} className="hover:text-blue-600 transition-colors">Dashboard</button>
+            <span>›</span>
+            <span className="font-semibold" style={{ color: 'var(--color-text)' }}>{path.topic}</span>
+            <span>›</span>
+            <span style={{ color: 'var(--color-text)' }}>Learning Path</span>
+          </div>
+          
+          {/* Path Header - Modern Hero Style */}
+          <div className="bg-white rounded-2xl shadow-xl p-10 mb-8 border-2 border-gray-100">
+            <div className="flex justify-between items-start mb-6">
+              <div className="flex-1">
+                <h1 className="text-5xl font-bold mb-4 gradient-blue-purple bg-clip-text" style={{ backgroundClip: 'text', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+                  {path.title}
+                </h1>
+                <p className="text-xl mb-6" style={{ color: 'var(--color-text-secondary)' }}>
+                  {path.description}
+                </p>
+                <div className="flex items-center space-x-3">
+                  <span className={`inline-block px-5 py-2 rounded-full text-sm font-bold shadow-sm ${
+                    path.difficulty === 'beginner' ? 'bg-green-100 text-green-700 border-2 border-green-300' :
+                    path.difficulty === 'intermediate' ? 'bg-amber-100 text-amber-700 border-2 border-amber-300' :
+                    'bg-red-100 text-red-700 border-2 border-red-300'
+                  }`}>
+                    {path.difficulty.charAt(0).toUpperCase() + path.difficulty.slice(1)}
+                  </span>
+                  <span className="inline-block px-5 py-2 rounded-full text-sm font-bold bg-blue-100 text-blue-700 border-2 border-blue-300">
+                    📚 {path.modules.length} Modules
+                  </span>
+                  <span className="inline-block px-5 py-2 rounded-full text-sm font-bold bg-purple-100 text-purple-700 border-2 border-purple-300">
+                    ⏱️ {path.modules.reduce((acc, m) => acc + m.estimatedHours, 0)} Hours
+                  </span>
+                </div>
+              </div>
+              
+              {path.status === 'completed' && (
+                <div className="gradient-green text-white px-6 py-3 rounded-xl font-bold text-lg shadow-lg">
+                  ✅ Completed
+                </div>
+              )}
+            </div>
+            
+            <div className="mt-8 bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl p-6 border-2 border-blue-100">
+              <div className="flex justify-between items-center mb-3">
+                <span className="font-bold text-lg" style={{ color: 'var(--color-text)' }}>Overall Progress</span>
+                <span className="font-bold text-3xl gradient-blue-purple bg-clip-text" style={{ backgroundClip: 'text', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+                  {path.overallProgress}%
+                </span>
+              </div>
+              <div className="w-full bg-gray-300 rounded-full h-4 shadow-inner">
+                <div 
+                  className="h-4 rounded-full gradient-blue progress-bar shadow-md" 
+                  style={{ width: `${path.overallProgress}%` }}
+                ></div>
+              </div>
+              <div className="mt-3 flex justify-between text-sm font-semibold" style={{ color: 'var(--color-text-secondary)' }}>
+                <span>{path.moduleProgress.filter(m => m.completed).length} of {path.modules.length} modules completed</span>
+                <span>Last updated: {new Date(path.lastUpdated).toLocaleDateString()}</span>
+              </div>
+            </div>
+          </div>
+          
+          {/* Modules */}
+          <div className="space-y-4">
+            {path.modules.map((module, index) => {
+              const moduleProgress = path.moduleProgress.find(m => m.moduleId === module.id);
+              const isExpanded = expandedModule === module.id;
+              const accessedResources = moduleProgress.accessedResources || [];
+              const totalResources = module.resources.length;
+              
+              return (
+                <div 
+                  key={module.id} 
+                  className={`bg-white rounded-xl shadow-md overflow-hidden module-card ${isExpanded ? 'module-expanded' : ''}`}
+                  style={{ border: '2px solid', borderColor: isExpanded ? 'var(--color-primary)' : '#E5E7EB' }}
+                >
+                  <div 
+                    className="p-6 cursor-pointer"
+                    onClick={() => handleModuleClick(module.id)}
+                  >
+                    <div className="flex items-start justify-between mb-3">
+                      <div className="flex-1">
+                        <div className="flex items-center mb-2">
+                          <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-bold mr-3 ${
+                            moduleProgress.completed ? 'gradient-green' : moduleProgress.progress > 0 ? 'gradient-blue' : 'bg-gray-400'
+                          }`}>
+                            {moduleProgress.completed ? '✓' : index + 1}
+                          </div>
+                          <div className="flex-1">
+                            <h3 className="text-xl font-bold" style={{ color: 'var(--color-text)' }}>
+                              {module.title}
+                            </h3>
+                            {moduleProgress.progress > 0 && !moduleProgress.completed && (
+                              <span className="text-xs text-blue-600 font-semibold">In Progress</span>
+                            )}
+                          </div>
+                        </div>
+                        {!isExpanded && (
+                          <p className="text-sm ml-13" style={{ color: 'var(--color-text-secondary)' }}>{module.description}</p>
+                        )}
+                      </div>
+                      
+                      <div className="flex items-center space-x-3">
+                        {accessedResources.length > 0 && (
+                          <div className="text-xs px-3 py-1 bg-green-50 text-green-700 rounded-full font-semibold" title={`Resources accessed: ${accessedResources.length} of ${totalResources}`}>
+                            📚 {accessedResources.length}/{totalResources}
+                          </div>
+                        )}
+                        <span className="text-sm px-3 py-1 bg-purple-50 text-purple-600 rounded-full font-semibold">
+                          ⏱️ {module.estimatedHours}h
+                        </span>
+                        <div className={`text-gray-400 transition-transform ${isExpanded ? 'rotate-180' : ''}`}>
+                          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                          </svg>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    {isExpanded && (
+                      <div className="mt-6 space-y-6 slide-down" style={{ borderTop: '2px solid #F3F4F6', paddingTop: '24px' }}>
+                        {/* Module Description */}
+                        <div>
+                          <p className="text-base" style={{ color: 'var(--color-text-secondary)' }}>{module.description}</p>
+                        </div>
+                        
+                        {/* Learning Objectives */}
+                        <div>
+                          <h4 className="font-bold text-lg mb-3 flex items-center" style={{ color: 'var(--color-text)' }}>
+                            <span className="text-2xl mr-2">🎯</span>
+                            Learning Objectives
+                          </h4>
+                          <div className="bg-blue-50 rounded-lg p-4">
+                            <ul className="space-y-2">
+                              {module.objectives.map((obj, i) => (
+                                <li key={i} className="flex items-start" style={{ color: 'var(--color-text)' }}>
+                                  <svg className="w-5 h-5 mr-2 text-blue-600 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                                  </svg>
+                                  <span>{obj}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        </div>
+                        
+                        {/* Resources */}
+                        <div>
+                          <h4 className="font-bold text-lg mb-3 flex items-center" style={{ color: 'var(--color-text)' }}>
+                            <span className="text-2xl mr-2">📚</span>
+                            Learning Resources ({module.resources.length})
+                          </h4>
+                          <div className="space-y-3">
+                            {module.resources.map((resource, i) => {
+                              const resourceId = `${module.id}_res_${i}`;
+                              const isAccessed = accessedResources.includes(resourceId);
+                              
+                              return (
+                                <div 
+                                  key={i} 
+                                  className={`border-2 rounded-xl p-5 resource-card ${isAccessed ? 'resource-accessed' : 'border-gray-200'}`}
+                                  style={{ boxShadow: 'var(--shadow-sm)' }}
+                                >
+                                  <div className="flex items-start justify-between">
+                                    <div className="flex-1">
+                                      <div className="flex items-center mb-2">
+                                        <span className="text-3xl mr-3">
+                                          {resource.type === 'youtube' ? '📺' : resource.type === 'documentation' ? '📖' : '🎓'}
+                                        </span>
+                                        <div className="flex-1">
+                                          <h5 className="font-bold text-base" style={{ color: 'var(--color-text)' }}>
+                                            {resource.title}
+                                          </h5>
+                                          <span className={`text-xs px-2 py-1 rounded-full font-semibold ${
+                                            resource.type === 'youtube' ? 'bg-red-50 text-red-600' :
+                                            resource.type === 'documentation' ? 'bg-blue-50 text-blue-600' :
+                                            'bg-purple-50 text-purple-600'
+                                          }`}>
+                                            {resource.type === 'youtube' ? 'Video' : resource.type === 'documentation' ? 'Documentation' : 'Course'}
+                                          </span>
+                                        </div>
+                                        {isAccessed && (
+                                          <div className="text-green-600 font-bold text-xl" title="Resource accessed">✓</div>
+                                        )}
+                                      </div>
+                                      <p className="text-sm mb-3 ml-12" style={{ color: 'var(--color-text-secondary)' }}>
+                                        {resource.description}
+                                      </p>
+                                      <div className="flex items-center space-x-4 ml-12">
+                                        <span className="text-sm px-3 py-1 bg-gray-100 rounded-full" style={{ color: 'var(--color-text-secondary)' }}>
+                                          ⏱️ {resource.duration}
+                                        </span>
+                                        <button
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            handleResourceClick(module.id, resourceId, resource.url);
+                                          }}
+                                          className="gradient-blue text-white px-4 py-2 rounded-lg text-sm font-semibold hover:opacity-90 transition-all"
+                                        >
+                                          {isAccessed ? 'Open Again →' : 'Start Learning →'}
+                                        </button>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                        
+                        {/* Take Quiz Button */}
+                        <div>
+                          <h4 className="font-bold text-lg mb-3 flex items-center" style={{ color: 'var(--color-text)' }}>
+                            <span className="text-2xl mr-2">🧠</span>
+                            Module Quiz
+                          </h4>
+                        {moduleProgress.quizScore !== null ? (
+                          <div className={`p-5 rounded-xl border-2 ${moduleProgress.quizScore >= 80 ? 'bg-green-50 border-green-300' : 'bg-yellow-50 border-yellow-300'}`}>
+                            <div className="flex items-center justify-between">
+                              <div>
+                                <div className="font-bold text-lg" style={{ color: 'var(--color-text)' }}>
+                                  {moduleProgress.quizScore >= 80 ? '✅' : '📝'} Quiz Score: {moduleProgress.quizScore}%
+                                </div>
+                                <div className="text-sm mt-1" style={{ color: 'var(--color-text-secondary)' }}>
+                                  Completed {new Date(moduleProgress.quizDate).toLocaleDateString()}
+                                </div>
+                              </div>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onStartQuiz(path.id, module.id);
+                                }}
+                                className="px-5 py-2 bg-white border-2 border-gray-300 hover:border-blue-500 rounded-lg text-sm font-semibold transition-all"
+                              >
+                                Retake Quiz
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onStartQuiz(path.id, module.id);
+                            }}
+                            className="gradient-purple text-white px-6 py-3 rounded-xl font-bold text-base hover:opacity-90 transition-all shadow-lg"
+                          >
+                            🧠 Take Quiz
+                          </button>
+                        )}
+                        </div>
+                        
+                        {/* Mark Complete */}
+                        <div className="flex items-center pt-6 border-t-2 border-gray-200">
+                          <label className="flex items-center cursor-pointer group">
+                            <input
+                              type="checkbox"
+                              checked={moduleProgress.completed}
+                              onChange={(e) => {
+                                e.stopPropagation();
+                                onUpdateProgress(path.id, module.id, e.target.checked);
+                              }}
+                              className="w-6 h-6 text-blue-600 rounded focus:ring-2 focus:ring-blue-500 cursor-pointer"
+                            />
+                            <span className="ml-3 font-bold text-base group-hover:text-blue-600 transition-colors" style={{ color: 'var(--color-text)' }}>
+                              {moduleProgress.completed ? '✅ Module Completed' : 'Mark as Complete'}
+                            </span>
+                          </label>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+    
+    // ==================== QUIZ VIEW ====================
+    
+    function QuizView({ quizData, onSubmitAnswer, onClose }) {
+      const [selectedAnswer, setSelectedAnswer] = useState(null);
+      const [showResult, setShowResult] = useState(false);
+      
+      const currentQ = quizData.questions[quizData.currentQuestion];
+      const isLastQuestion = quizData.currentQuestion === quizData.questions.length - 1;
+      const hasScore = quizData.score !== null;
+      
+      const handleSubmit = () => {
+        if (selectedAnswer !== null) {
+          setShowResult(true);
+        }
+      };
+      
+      const handleNext = () => {
+        onSubmitAnswer(selectedAnswer);
+        setSelectedAnswer(null);
+        setShowResult(false);
+      };
+      
+      if (hasScore) {
+        const passed = quizData.score >= 80;
+        
+        return (
+          <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: 'var(--color-background)' }}>
+            <div className="bg-white rounded-3xl shadow-2xl p-12 w-full max-w-2xl text-center border-2 border-gray-100">
+              <div className={`text-8xl mb-6 ${passed ? 'bounce' : ''}`}>
+                {passed ? '🎉' : '📚'}
+              </div>
+              <h2 className="text-4xl font-bold mb-4 gradient-blue-purple bg-clip-text" style={{ backgroundClip: 'text', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+                {passed ? 'Congratulations!' : 'Keep Learning!'}
+              </h2>
+              <p className="text-2xl mb-8" style={{ color: 'var(--color-text-secondary)' }}>
+                You scored <span className="font-bold text-3xl" style={{ color: 'var(--color-text)' }}>{quizData.score}%</span>
+              </p>
+              <p className="text-lg mb-8" style={{ color: 'var(--color-text-secondary)' }}>
+                ({quizData.correctCount}/{quizData.questions.length} questions correct)
+              </p>
+              
+              {passed ? (
+                <div className="bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-300 rounded-xl p-6 mb-8">
+                  <p className="text-green-700 font-bold text-xl">🎓 Quiz Passed! +25 XP earned!</p>
+                  <p className="text-green-600 mt-2">Great job! You've mastered this module.</p>
+                </div>
+              ) : (
+                <div className="bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-300 rounded-xl p-6 mb-8">
+                  <p className="text-amber-700 font-bold text-xl">Keep practicing!</p>
+                  <p className="text-amber-600 mt-2">Review the material and try again. You need 80% to pass.</p>
+                </div>
+              )}
+              
+              <div className="flex gap-4">
+                <button
+                  onClick={() => {
+                    onSubmitAnswer(selectedAnswer);
+                    setSelectedAnswer(null);
+                    setShowResult(false);
+                  }}
+                  className="flex-1 px-8 py-4 border-2 border-gray-300 rounded-xl hover:bg-gray-50 transition-all font-bold text-lg"
+                  style={{ color: 'var(--color-text)' }}
+                >
+                  🔄 Retake Quiz
+                </button>
+                <button
+                  onClick={onClose}
+                  className="flex-1 gradient-blue text-white px-8 py-4 rounded-xl font-bold text-lg hover:opacity-90 transition-all shadow-lg"
+                >
+                  ← Back to Module
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      }
+      
+      return (
+        <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: 'var(--color-background)' }}>
+          <div className="bg-white rounded-3xl shadow-2xl p-10 w-full max-w-3xl border-2 border-gray-100">
+            {/* Header */}
+            <div className="flex justify-between items-center mb-8">
+              <div>
+                <h2 className="text-3xl font-bold mb-2 gradient-blue-purple bg-clip-text" style={{ backgroundClip: 'text', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+                  {quizData.moduleName}
+                </h2>
+                <p className="text-base font-semibold" style={{ color: 'var(--color-text-secondary)' }}>
+                  Question {quizData.currentQuestion + 1} of {quizData.questions.length}
+                </p>
+              </div>
+              <button
+                onClick={onClose}
+                className="text-gray-400 hover:text-red-500 transition-colors"
+                title="Close quiz"
+              >
+                <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            
+            {/* Progress Bar */}
+            <div className="mb-10">
+              <div className="flex justify-between items-center mb-2">
+                <span className="text-sm font-bold" style={{ color: 'var(--color-text-secondary)' }}>Progress</span>
+                <span className="text-sm font-bold" style={{ color: 'var(--color-text)' }}>
+                  {Math.round(((quizData.currentQuestion + 1) / quizData.questions.length) * 100)}%
+                </span>
+              </div>
+              <div className="w-full bg-gray-300 rounded-full h-3 shadow-inner">
+                <div 
+                  className="h-3 rounded-full gradient-blue progress-bar shadow-md" 
+                  style={{ width: `${((quizData.currentQuestion + 1) / quizData.questions.length) * 100}%` }}
+                ></div>
+              </div>
+            </div>
+            
+            {/* Question */}
+            <div className="mb-10">
+              <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl p-6 mb-8 border-2 border-blue-200">
+                <h3 className="text-2xl font-bold" style={{ color: 'var(--color-text)' }}>
+                  {currentQ.question}
+                </h3>
+              </div>
+              
+              <div className="space-y-4">
+                {currentQ.options.map((option, index) => {
+                  const isSelected = selectedAnswer === index;
+                  const isCorrect = index === currentQ.correctAnswer;
+                  const showCorrectAnswer = showResult && isCorrect;
+                  const showWrongAnswer = showResult && isSelected && !isCorrect;
+                  
+                  return (
+                    <button
+                      key={index}
+                      onClick={() => !showResult && setSelectedAnswer(index)}
+                      disabled={showResult}
+                      className={`w-full text-left p-6 rounded-xl border-3 transition-all quiz-option shadow-sm ${
+                        showCorrectAnswer ? 'bg-green-50 border-green-500 shadow-green-200' :
+                        showWrongAnswer ? 'bg-red-50 border-red-500 shadow-red-200' :
+                        isSelected ? 'bg-blue-50 border-blue-500 shadow-blue-200' :
+                        'border-gray-300 hover:border-blue-400 hover:shadow-md'
+                      }`}
+                      style={{ borderWidth: '3px' }}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-lg font-medium" style={{ color: 'var(--color-text)' }}>{option}</span>
+                        {showCorrectAnswer && <span className="text-green-600 font-bold text-2xl">✓</span>}
+                        {showWrongAnswer && <span className="text-red-600 font-bold text-2xl">✗</span>}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            
+            {/* Explanation (shown after answer) */}
+            {showResult && (
+              <div className={`p-6 rounded-xl mb-8 fade-in border-2 ${
+                selectedAnswer === currentQ.correctAnswer 
+                  ? 'bg-green-50 border-green-300' 
+                  : 'bg-red-50 border-red-300'
+              }`}>
+                <p className="font-bold text-xl mb-3" style={{ color: 'var(--color-text)' }}>
+                  {selectedAnswer === currentQ.correctAnswer ? '✅ Correct!' : '❌ Incorrect'}
+                </p>
+                <p className="text-base leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
+                  {currentQ.explanation}
+                </p>
+              </div>
+            )}
+            
+            {/* Action Button */}
+            <div className="flex justify-end">
+              {!showResult ? (
+                <button
+                  onClick={handleSubmit}
+                  disabled={selectedAnswer === null}
+                  className={`px-10 py-4 rounded-xl font-bold text-lg transition-all shadow-lg ${
+                    selectedAnswer === null 
+                      ? 'bg-gray-300 text-gray-500 cursor-not-allowed shadow-none' 
+                      : 'gradient-blue text-white hover:opacity-90 hover:shadow-xl'
+                  }`}
+                >
+                  Submit Answer
+                </button>
+              ) : (
+                <button
+                  onClick={handleNext}
+                  className="gradient-blue text-white px-10 py-4 rounded-xl font-bold text-lg hover:opacity-90 transition-all shadow-lg hover:shadow-xl"
+                >
+                  {isLastQuestion ? '🎓 See Results' : 'Next Question →'}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+    
+    // ==================== PROFILE PAGE ====================
+    
+    function ProfilePage({ user }) {
+      const chartRef = useRef(null);
+      const chartInstance = useRef(null);
+      
+      const level = Math.floor(user.xp / 1000) + 1;
+      const xpForNextLevel = level * 1000;
+      const xpInCurrentLevel = user.xp % 1000;
+      const levelProgress = (xpInCurrentLevel / 1000) * 100;
+      
+      const joinDate = new Date(user.joinedDate);
+      const daysActive = Math.floor((new Date() - joinDate) / (1000 * 60 * 60 * 24));
+      
+      const [chartView, setChartView] = useState('cumulative'); // cumulative or daily
+      
+      useEffect(() => {
+        if (chartRef.current) {
+          const ctx = chartRef.current.getContext('2d');
+          
+          // Destroy existing chart
+          if (chartInstance.current) {
+            chartInstance.current.destroy();
+          }
+          
+          // Prepare data
+          const last30Days = [];
+          const xpData = [];
+          const dailyXpData = [];
+          const today = new Date();
+          let previousXp = 0;
+          
+          for (let i = 29; i >= 0; i--) {
+            const date = new Date(today);
+            date.setDate(date.getDate() - i);
+            last30Days.push(date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+            
+            // Find XP at this date
+            const dateStr = date.toDateString();
+            const historyEntry = user.xpHistory.find(h => new Date(h.date).toDateString() === dateStr);
+            const currentXp = historyEntry ? historyEntry.xp : (i === 29 ? 0 : xpData[xpData.length - 1] || 0);
+            xpData.push(currentXp);
+            
+            // Calculate daily XP gain
+            const dailyGain = currentXp - previousXp;
+            dailyXpData.push(dailyGain > 0 ? dailyGain : 0);
+            previousXp = currentXp;
+          }
+          
+          // Create gradient
+          const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+          gradient.addColorStop(0, 'rgba(59, 130, 246, 0.3)');
+          gradient.addColorStop(1, 'rgba(139, 92, 246, 0.05)');
+          
+          // Create new chart
+          chartInstance.current = new Chart(ctx, {
+            type: 'line',
+            data: {
+              labels: last30Days,
+              datasets: [{
+                label: chartView === 'cumulative' ? 'Total XP' : 'Daily XP',
+                data: chartView === 'cumulative' ? xpData : dailyXpData,
+                borderColor: '#3B82F6',
+                backgroundColor: gradient,
+                tension: 0.4,
+                fill: true,
+                borderWidth: 3,
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                pointBackgroundColor: '#3B82F6',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: {
+                intersect: false,
+                mode: 'index'
+              },
+              plugins: {
+                legend: {
+                  display: false
+                },
+                tooltip: {
+                  backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                  padding: 12,
+                  titleFont: {
+                    size: 14,
+                    weight: 'bold'
+                  },
+                  bodyFont: {
+                    size: 13
+                  },
+                  callbacks: {
+                    label: function(context) {
+                      return chartView === 'cumulative' 
+                        ? `Total XP: ${context.parsed.y}`
+                        : `Daily XP: +${context.parsed.y}`;
+                    }
+                  }
+                }
+              },
+              scales: {
+                y: {
+                  beginAtZero: true,
+                  grid: {
+                    color: 'rgba(0, 0, 0, 0.05)'
+                  },
+                  ticks: {
+                    font: {
+                      size: 12
+                    }
+                  }
+                },
+                x: {
+                  grid: {
+                    display: false
+                  },
+                  ticks: {
+                    font: {
+                      size: 11
+                    },
+                    maxRotation: 45,
+                    minRotation: 45
+                  }
+                }
+              },
+              animation: {
+                duration: 1000,
+                easing: 'easeInOutQuart'
+              }
+            }
+          });
+        }
+        
+        return () => {
+          if (chartInstance.current) {
+            chartInstance.current.destroy();
+          }
+        };
+      }, [user.xpHistory, chartView]);
+      
+      return (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          {/* Profile Header */}
+          <div className="bg-white rounded-xl shadow-lg p-8 mb-8">
+            <div className="flex items-center space-x-6">
+              <div className="w-24 h-24 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-4xl font-bold">
+                {user.name.charAt(0).toUpperCase()}
+              </div>
+              <div className="flex-1">
+                <h1 className="text-3xl font-bold mb-1" style={{ color: 'var(--color-text)' }}>
+                  {user.name}
+                </h1>
+                <p className="text-lg mb-2" style={{ color: 'var(--color-text-secondary)' }}>
+                  {user.email}
+                </p>
+                <div className="flex items-center space-x-4 text-sm" style={{ color: 'var(--color-text-secondary)' }}>
+                  <span>📅 Joined {joinDate.toLocaleDateString()}</span>
+                  <span>•</span>
+                  <span>🕐 {daysActive} days active</span>
+                </div>
+              </div>
+            </div>
+            
+            {/* Level Progress */}
+            <div className="mt-6">
+              <div className="flex justify-between items-center mb-2">
+                <span className="font-semibold" style={{ color: 'var(--color-text)' }}>Level {level}</span>
+                <span className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>
+                  {xpInCurrentLevel} / 1000 XP
+                </span>
+              </div>
+              <div className="w-full bg-gray-200 rounded-full h-3">
+                <div 
+                  className="h-3 rounded-full gradient-purple progress-bar" 
+                  style={{ width: `${levelProgress}%` }}
+                ></div>
+              </div>
+            </div>
+          </div>
+          
+          {/* Stats Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div className="bg-white rounded-xl shadow-lg p-6 text-center">
+              <div className="text-4xl mb-2">⭐</div>
+              <div className="text-3xl font-bold mb-1" style={{ color: 'var(--color-text)' }}>{user.xp}</div>
+              <div className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>Total XP</div>
+            </div>
+            
+            <div className="bg-white rounded-xl shadow-lg p-6 text-center">
+              <div className="text-4xl mb-2">🎯</div>
+              <div className="text-3xl font-bold mb-1" style={{ color: 'var(--color-text)' }}>Level {level}</div>
+              <div className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>Current Level</div>
+            </div>
+            
+            <div className="bg-white rounded-xl shadow-lg p-6 text-center">
+              <div className="text-4xl mb-2">🔥</div>
+              <div className="text-3xl font-bold mb-1" style={{ color: 'var(--color-text)' }}>{user.currentStreak}</div>
+              <div className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>Current Streak</div>
+            </div>
+            
+            <div className="bg-white rounded-xl shadow-lg p-6 text-center">
+              <div className="text-4xl mb-2">✅</div>
+              <div className="text-3xl font-bold mb-1" style={{ color: 'var(--color-text)' }}>{user.pathsCompleted}</div>
+              <div className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>Paths Completed</div>
+            </div>
+          </div>
+          
+          {/* XP Chart */}
+          <div className="bg-white rounded-xl shadow-lg p-8 mb-8">
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-2xl font-bold" style={{ color: 'var(--color-text)' }}>
+                📈 XP Progress (Last 30 Days)
+              </h2>
+              <div className="flex bg-gray-100 rounded-lg p-1">
+                <button
+                  onClick={() => setChartView('cumulative')}
+                  className={`px-4 py-2 rounded-md transition-all text-sm font-semibold ${chartView === 'cumulative' ? 'bg-white shadow-md text-blue-600' : 'text-gray-600'}`}
+                >
+                  Cumulative
+                </button>
+                <button
+                  onClick={() => setChartView('daily')}
+                  className={`px-4 py-2 rounded-md transition-all text-sm font-semibold ${chartView === 'daily' ? 'bg-white shadow-md text-blue-600' : 'text-gray-600'}`}
+                >
+                  Daily
+                </button>
+              </div>
+            </div>
+            <div style={{ height: '350px' }}>
+              <canvas ref={chartRef}></canvas>
+            </div>
+            
+            {/* Chart Stats */}
+            <div className="grid grid-cols-4 gap-4 mt-8 pt-6 border-t-2 border-gray-100">
+              <div className="text-center">
+                <div className="text-2xl font-bold text-blue-600">{user.xp}</div>
+                <div className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>Total XP This Month</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold text-purple-600">{Math.round(user.xp / 30)}</div>
+                <div className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>Avg. Daily XP</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold text-green-600">{user.currentStreak}</div>
+                <div className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>Current Streak</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold text-orange-600">Level {Math.floor(user.xp / 1000) + 1}</div>
+                <div className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>Current Level</div>
+              </div>
+            </div>
+          </div>
+          
+          {/* Achievements/Badges */}
+          <div className="bg-white rounded-xl shadow-lg p-8 mb-8">
+            <h2 className="text-2xl font-bold mb-6" style={{ color: 'var(--color-text)' }}>
+              🏆 Achievements
+            </h2>
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-6">
+              {BADGES.map(badge => {
+                const unlocked = user.badges.find(b => b.id === badge.id);
+                
+                return (
+                  <div key={badge.id} className="text-center">
+                    <div className={`text-6xl mb-2 badge-icon ${unlocked ? 'badge-unlocked' : ''}`}>
+                      {badge.icon}
+                    </div>
+                    <div className="font-semibold mb-1" style={{ color: 'var(--color-text)' }}>
+                      {badge.name}
+                    </div>
+                    <div className="text-xs mb-2" style={{ color: 'var(--color-text-secondary)' }}>
+                      {badge.description}
+                    </div>
+                    {unlocked ? (
+                      <div className="text-xs text-green-600 font-semibold">
+                        Unlocked {new Date(unlocked.unlockedDate).toLocaleDateString()}
+                      </div>
+                    ) : (
+                      <div className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>🔒 Locked</div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+          
+          {/* Learning Stats */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-white rounded-xl shadow-lg p-8">
+              <h3 className="text-xl font-bold mb-4" style={{ color: 'var(--color-text)' }}>
+                📊 Learning Statistics
+              </h3>
+              <div className="space-y-3">
+                <div className="flex justify-between">
+                  <span style={{ color: 'var(--color-text-secondary)' }}>Modules Completed</span>
+                  <span className="font-semibold" style={{ color: 'var(--color-text)' }}>{user.modulesCompleted}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span style={{ color: 'var(--color-text-secondary)' }}>Quizzes Passed</span>
+                  <span className="font-semibold" style={{ color: 'var(--color-text)' }}>{user.quizzesPassed}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span style={{ color: 'var(--color-text-secondary)' }}>Longest Streak</span>
+                  <span className="font-semibold" style={{ color: 'var(--color-text)' }}>{user.longestStreak} days</span>
+                </div>
+                <div className="flex justify-between">
+                  <span style={{ color: 'var(--color-text-secondary)' }}>Paths Under 10h</span>
+                  <span className="font-semibold" style={{ color: 'var(--color-text)' }}>{user.pathsUnder10Hours}</span>
+                </div>
+              </div>
+            </div>
+            
+            <div className="bg-white rounded-xl shadow-lg p-8">
+              <h3 className="text-xl font-bold mb-4" style={{ color: 'var(--color-text)' }}>
+                🎖️ Recent Activity
+              </h3>
+              <div className="space-y-3">
+                {user.xpHistory.slice(-5).reverse().map((entry, index) => (
+                  entry.reason && (
+                    <div key={index} className="flex justify-between items-center">
+                      <div>
+                        <div className="font-medium" style={{ color: 'var(--color-text)' }}>{entry.reason}</div>
+                        <div className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
+                          {new Date(entry.date).toLocaleDateString()}
+                        </div>
+                      </div>
+                      <div className="text-green-600 font-bold">+{entry.amount} XP</div>
+                    </div>
+                  )
+                ))}
+                {user.xpHistory.filter(e => e.reason).length === 0 && (
+                  <p className="text-center py-4" style={{ color: 'var(--color-text-secondary)' }}>
+                    No activity yet. Start learning to see your progress!
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    
+    // ==================== RENDER APP ====================
+    
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<LearnPathAI />);
+  </script>
+</body>
+</html>
